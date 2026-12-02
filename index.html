@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="力学课室，按专题观看力学短视频。">
+  <meta name="theme-color" content="#f2f3ed">
+  <title>力学课室</title>
+  <link rel="stylesheet" href="./assets/style.css">
+  <script src="./lessons.js" defer></script>
+  <script src="./assets/classroom.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="wrap masthead">
+    <a href="./" class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>力学课室</a>
+    <a class="nav-link" href="#catalog">课程目录</a>
+  </div></header>
+
+  <main class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <div><p class="eyebrow">MECHANICS CLASSROOM</p><h1 id="page-title">力学视频课</h1></div>
+      <p class="intro-copy">从位移、应变到材料变形，用短视频拆解力学概念。</p>
+    </section>
+
+    <div class="layout">
+      <section class="lesson" aria-labelledby="lesson-title">
+        <figure class="screen" id="screen" hidden>
+          <img id="poster" alt="" hidden>
+          <figcaption id="caption" hidden>课程截图</figcaption>
+          <video id="player" controls playsinline preload="metadata" aria-label="课程视频" hidden></video>
+        </figure>
+        <div class="lesson-copy">
+          <div class="meta"><span id="topic"></span><span id="availability"></span></div>
+          <h2 id="lesson-title"></h2>
+          <p id="description"></p>
+          <p id="player-status" role="status" hidden></p>
+        </div>
+      </section>
+
+      <aside class="catalog" id="catalog" aria-labelledby="catalog-title">
+        <div class="catalog-head">
+          <div class="catalog-heading"><h2 id="catalog-title">课程目录</h2><span id="count"></span></div>
+          <label class="search">
+            <span class="sr-only">搜索课程</span><span class="lens" aria-hidden="true"></span>
+            <input id="query" type="search" placeholder="搜索课程或专题">
+          </label>
+        </div>
+        <ul id="lessons" class="lesson-list" aria-label="课节"></ul>
+        <p id="empty" class="empty" role="status" hidden>没有找到匹配的课程。</p>
+      </aside>
+    </div>
+    <noscript><p>请启用 JavaScript 以浏览课程目录。</p></noscript>
+  </main>
+
+  <footer class="wrap footer"><span>力学课室</span><span>MECHANICS CLASSROOM</span></footer>
+</body>
+</html>
