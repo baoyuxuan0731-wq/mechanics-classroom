@@ -1482,7 +1482,9 @@ window.course = {
           title: "变形几何",
           level: 2,
           description: String.raw`依据图 2-3 建立初始构形微线元 $\mathrm{d}\mathbf{X}$ 与现时构形微线元 $\mathrm{d}\mathbf{x}$ 的几何闭合方程，借助两套坐标系的转移张量 $\delta_{kK}$ 完整推导位移分量的张量表达式（式 2-13）及其微分消去原点偏移的性质，并配备可拖拽交互实验室。`,
-          video: "",
+          duration: "1:02",
+          poster: "./assets/s2-2-1-poster.jpg",
+          video: "./videos/s2-2-1.mp4",
           notes: [
             {
               heading: "1. 初始构形、现时构形与重要几何关系（Word 第 19 页 / PPT 第 3 页）",
