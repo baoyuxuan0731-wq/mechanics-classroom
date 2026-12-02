@@ -16,6 +16,206 @@ function lessonFromUrl() {
   return lessons.find((lesson) => lesson.id === id) ?? lessons[0];
 }
 
+function renderMath(el, tex, displayMode) {
+  if (window.katex) {
+    window.katex.render(tex, el, { displayMode, throwOnError: false, strict: false });
+  } else {
+    el.textContent = tex;
+  }
+}
+
+function renderRichText(container, text) {
+  container.replaceChildren();
+  if (!text) return;
+  const parts = String(text).split(/(\$[^$]+\$)/g);
+  for (const part of parts) {
+    if (!part) continue;
+    if (part.startsWith("$") && part.endsWith("$") && part.length > 2) {
+      const span = document.createElement("span");
+      span.className = "math-inline";
+      renderMath(span, part.slice(1, -1), false);
+      container.append(span);
+    } else {
+      container.append(document.createTextNode(part));
+    }
+  }
+}
+
+function renderFigure(figure) {
+  const frame = document.createElement("figure");
+  const image = document.createElement("img");
+  const label = document.createElement("figcaption");
+  frame.className = "lesson-figure";
+  image.src = figure.src;
+  image.alt = figure.alt;
+  if (figure.width) image.width = figure.width;
+  if (figure.height) image.height = figure.height;
+  image.loading = "lazy";
+  renderRichText(label, figure.caption);
+  frame.append(image, label);
+  return frame;
+}
+
+function renderFormulaBlock(block) {
+  const row = document.createElement("div");
+  row.className = "formula-row";
+
+  if (block.label) {
+    const label = document.createElement("span");
+    label.className = "formula-label";
+    label.textContent = block.label;
+    row.append(label);
+  }
+
+  const main = document.createElement("div");
+  main.className = "formula-main";
+
+  const box = document.createElement("div");
+  box.className = "formula-box";
+  if (block.box === "red" || block.box === "blue") {
+    box.classList.add(`formula-box-${block.box}`);
+  }
+
+  const math = document.createElement("div");
+  math.className = "formula-math";
+  renderMath(math, block.tex, true);
+  box.append(math);
+  main.append(box);
+
+  if (block.badge) {
+    const badge = document.createElement("span");
+    badge.className = "formula-badge";
+    badge.textContent = block.badge;
+    main.append(badge);
+  }
+
+  row.append(main);
+
+  if (block.num) {
+    const num = document.createElement("span");
+    num.className = "formula-num";
+    num.textContent = block.num;
+    row.append(num);
+  }
+
+  return row;
+}
+
+function renderBlock(block) {
+  if (!block) return document.createDocumentFragment();
+
+  switch (block.type) {
+    case "p": {
+      const p = document.createElement("p");
+      if (block.tone === "note") p.className = "note-callout";
+      renderRichText(p, block.text);
+      return p;
+    }
+    case "subhead": {
+      const h4 = document.createElement("h4");
+      h4.className = "note-subhead";
+      renderRichText(h4, block.text);
+      return h4;
+    }
+    case "legend": {
+      const wrap = document.createElement("div");
+      wrap.className = "note-legend";
+      for (const item of block.items || []) {
+        const chip = document.createElement("span");
+        chip.className = "legend-chip";
+        if (item.color) chip.classList.add(`legend-${item.color}`);
+        const swatch = document.createElement("i");
+        swatch.setAttribute("aria-hidden", "true");
+        const text = document.createElement("span");
+        renderRichText(text, item.text);
+        chip.append(swatch, text);
+        wrap.append(chip);
+      }
+      return wrap;
+    }
+    case "formula":
+      return renderFormulaBlock(block);
+    case "derivation": {
+      const details = document.createElement("details");
+      details.className = "derivation-block";
+      if (block.tone === "alt") details.classList.add("derivation-alt");
+      details.open = block.open !== false;
+      const summary = document.createElement("summary");
+      renderRichText(summary, block.title || "推导过程");
+      const body = document.createElement("div");
+      body.className = "derivation-body";
+      for (const step of block.steps || []) {
+        body.append(renderBlock(step));
+      }
+      details.append(summary, body);
+      return details;
+    }
+    case "figure":
+      return renderFigure(block);
+    case "table": {
+      const wrap = document.createElement("div");
+      wrap.className = "table-wrap";
+      const table = document.createElement("table");
+      table.className = "lesson-table";
+      if (block.caption) {
+        const cap = document.createElement("caption");
+        renderRichText(cap, block.caption);
+        table.append(cap);
+      }
+      if (block.headers?.length) {
+        const thead = document.createElement("thead");
+        const tr = document.createElement("tr");
+        for (const h of block.headers) {
+          const th = document.createElement("th");
+          th.scope = "col";
+          renderRichText(th, h);
+          tr.append(th);
+        }
+        thead.append(tr);
+        table.append(thead);
+      }
+      if (block.rows?.length) {
+        const tbody = document.createElement("tbody");
+        for (const row of block.rows) {
+          const tr = document.createElement("tr");
+          for (const cell of row) {
+            const td = document.createElement("td");
+            renderRichText(td, cell);
+            tr.append(td);
+          }
+          tbody.append(tr);
+        }
+        table.append(tbody);
+      }
+      wrap.append(table);
+      return wrap;
+    }
+    case "cards": {
+      const cards = document.createElement("div");
+      cards.className = "dim-cards";
+      for (const item of block.items || []) {
+        const card = document.createElement("div");
+        card.className = "dim-card";
+        const title = document.createElement("div");
+        title.className = "dim-card-title";
+        renderRichText(title, item.title);
+        const formula = document.createElement("div");
+        formula.className = "dim-card-formula";
+        if (item.accent) formula.classList.add(`accent-${item.accent}`);
+        formula.textContent = item.formula;
+        const desc = document.createElement("div");
+        desc.className = "dim-card-desc";
+        renderRichText(desc, item.desc);
+        card.append(title, formula, desc);
+        cards.append(card);
+      }
+      return cards;
+    }
+    default:
+      return document.createDocumentFragment();
+  }
+}
+
 function renderCatalog() {
   const keywords = query.value.toLowerCase().trim().split(/\s+/);
   const courseTitle = document.createElement("h3");
@@ -69,29 +269,21 @@ function renderNotes(lesson) {
   notes.hidden = !lesson?.notes?.length;
   if (notes.hidden) return;
 
-  for (const { heading, paragraphs, figure } of lesson.notes) {
+  for (const { heading, paragraphs = [], blocks = [], figure } of lesson.notes) {
     const section = document.createElement("section");
     const title = document.createElement("h3");
-    title.textContent = heading;
+    renderRichText(title, heading);
     section.append(title);
     for (const paragraph of paragraphs) {
       const text = document.createElement("p");
-      text.textContent = paragraph;
+      renderRichText(text, paragraph);
       section.append(text);
     }
+    for (const block of blocks) {
+      section.append(renderBlock(block));
+    }
     if (figure) {
-      const frame = document.createElement("figure");
-      const image = document.createElement("img");
-      const label = document.createElement("figcaption");
-      frame.className = "lesson-figure";
-      image.src = figure.src;
-      image.alt = figure.alt;
-      image.width = figure.width;
-      image.height = figure.height;
-      image.loading = "lazy";
-      label.textContent = figure.caption;
-      frame.append(image, label);
-      section.append(frame);
+      section.append(renderFigure(figure));
     }
     notes.append(section);
   }
@@ -105,9 +297,9 @@ function renderNotes(lesson) {
     const answer = document.createElement("p");
     check.className = "lesson-check";
     title.textContent = "课堂自测";
-    question.textContent = lesson.question;
+    renderRichText(question, lesson.question);
     summary.textContent = "查看答案";
-    answer.textContent = lesson.answer;
+    renderRichText(answer, lesson.answer);
     details.append(summary, answer);
     check.append(title, question, details);
     notes.append(check);
@@ -116,7 +308,7 @@ function renderNotes(lesson) {
   if (lesson.source) {
     const source = document.createElement("p");
     source.className = "lesson-source";
-    source.textContent = lesson.source;
+    renderRichText(source, lesson.source);
     notes.append(source);
   }
 }
@@ -125,7 +317,7 @@ function showLesson(lesson) {
   if (lesson === current && lesson) return;
   current = lesson;
   byId("lesson-title").textContent = lesson ? [lesson.code, lesson.title].filter(Boolean).join(" ") : "课程即将上线";
-  byId("description").textContent = lesson?.description ?? "课程发布后会显示在目录中。";
+  renderRichText(byId("description"), lesson?.description ?? "课程发布后会显示在目录中。");
   byId("topic").textContent = course.chapters.find((chapter) => chapter.lessons.includes(lesson))?.title ?? "";
   byId("availability").textContent = lesson?.video ? (lesson.duration ?? "") : (lesson && !lesson.notes?.length ? "视频待上传" : "");
   playerStatus.hidden = true;

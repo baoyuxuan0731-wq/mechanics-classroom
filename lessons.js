@@ -165,6 +165,710 @@ window.course = {
           answer: "内部熵产率仍可为正。隔热条件消除了通过传热发生的边界熵交换，塑性变形仍可在试样内部产生熵。",
           source: "依据颜志淼《连续介质力学》课程 1（2026 年 9 月 23 日）第 6–13 页与《课堂》Word 讲义 §1-2 整理。配图取自 PowerPoint，拉伸串讲与自测为补充。",
         },
+        {
+          id: "s1-4",
+          code: "S1-4",
+          title: "欧式空间直角坐标系中的矢量与张量代数",
+          description: String.raw`从右手直角坐标系的单位基矢量出发，掌握 Kronecker 符号 $\delta_{kl}$、Levi-Civita 置换符号 $e_{klm}$、并矢与高阶张量表示、张量间的点积与叉积运算，以及正交坐标变换（§1-4-4）。`,
+          video: "",
+          notes: [
+            {
+              heading: "符号约定与欧氏空间直角坐标系",
+              paragraphs: [
+                String.raw`在三维欧氏空间中取右手直角坐标系 $Ox_1x_2x_3$，沿三个坐标轴正方向的单位正交基矢记为 $\mathbf{i}_1, \mathbf{i}_2, \mathbf{i}_3$（简记为 $\mathbf{i}_k$，$k=1,2,3$）。`,
+              ],
+              blocks: [
+                {
+                  type: "legend",
+                  items: [
+                    { color: "red", text: "红框：作业 / 重点证明结论" },
+                    { color: "blue", text: "蓝框：核心运算式" },
+                    { color: "orange", text: "橙色注释：Word 补充说明与简证" },
+                  ],
+                },
+                {
+                  type: "p",
+                  tone: "note",
+                  text: String.raw`注：课堂板书中，一阶张量（矢量）在字母下划一道横线，二阶张量划两道横线；印刷体与网页讲义中统一用粗体表示（如 $\mathbf{u}$、$\mathbf{T}$）。`,
+                },
+                {
+                  type: "figure",
+                  src: "./assets/s1-4-cartesian-axes.png",
+                  width: 211,
+                  height: 260,
+                  alt: "图 1-1 欧氏空间中的直角坐标系，坐标轴 x1, x2, x3 及基矢 i1, i2, i3，矢量 u, v 及叉积 u×v",
+                  caption: "图 1-1 欧氏空间中的直角坐标系（Word 讲义 / PPT 课程 1 第 14 页、课程 2 第 2 页）。",
+                },
+              ],
+            },
+            {
+              heading: "1. 点积或者纯量积",
+              paragraphs: [
+                String.raw`右手直角坐标系的基矢量两两正交且长度为 $1$，其点积（纯量积）由 Kronecker $\delta$ 符号给出：`,
+              ],
+              blocks: [
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{i}_k \cdot \mathbf{i}_l = \delta_{kl}`,
+                  num: "（1）",
+                },
+                {
+                  type: "formula",
+                  tex: String.raw`\delta_{kl} = \begin{cases} 1, & k = l \\ 0, & k \neq l \end{cases} \quad (k, l = 1, 2, 3)`,
+                  num: "（2）",
+                },
+              ],
+            },
+            {
+              heading: "2. 矢量积或者叉积",
+              paragraphs: [
+                String.raw`基矢量的叉积借助三阶置换符号（Levi-Civita 符号）$e_{klm}$（有时也记为 $\varepsilon_{klm}$）表达。当 $(k,l,m)$ 为 $(1,2,3)$ 的偶排列 $(1,2,3),(2,3,1),(3,1,2)$ 时取 $+1$；为奇排列 $(1,3,2),(3,2,1),(2,1,3)$ 时取 $-1$；任意两个指标相同时取 $0$（PPT 第 14 页「介绍一下 $e$」：轮换指标不变号，对调相邻两指标变号）。`,
+              ],
+              blocks: [
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{i}_k \times \mathbf{i}_l = e_{klm}\mathbf{i}_m`,
+                  num: "（3）",
+                },
+                {
+                  type: "formula",
+                  tex: String.raw`e_{klm} = \begin{cases} 1, & (k,l,m)\text{ 为 }(1,2,3)\text{ 的偶排列} \\ -1, & (k,l,m)\text{ 为 }(1,2,3)\text{ 的奇排列} \\ 0, & k,l,m\text{ 中有指标相同} \end{cases}`,
+                  num: "（4）",
+                },
+                {
+                  type: "formula",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`e_{ijk} e_{kqr} = \delta_{iq}\delta_{jr} - \delta_{ir}\delta_{jq}`,
+                  num: "（5）",
+                },
+                {
+                  type: "derivation",
+                  title: "证明（四步法：定义 → 完备性 → 拉格朗日恒等式 → 正交归一）",
+                  open: true,
+                  steps: [
+                    { type: "subhead", text: "第一步：利用 Levi-Civita 符号的定义" },
+                    { type: "p", text: "在右手正交坐标系中：" },
+                    {
+                      type: "formula",
+                      tex: String.raw`e_{ijk} = (\mathbf{i}_i \times \mathbf{i}_j) \cdot \mathbf{i}_k`,
+                      num: "（6）",
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`e_{kqr} = e_{qrk} = (\mathbf{i}_q \times \mathbf{i}_r) \cdot \mathbf{i}_k = \mathbf{i}_k \cdot (\mathbf{i}_q \times \mathbf{i}_r)`,
+                      num: "（7）",
+                    },
+                    { type: "p", text: String.raw`因此，对重复指标 $k$ 求和：` },
+                    {
+                      type: "formula",
+                      tex: String.raw`e_{ijk} e_{kqr} = \sum_{k=1}^{3} \left[(\mathbf{i}_i \times \mathbf{i}_j) \cdot \mathbf{i}_k\right]\left[\mathbf{i}_k \cdot (\mathbf{i}_q \times \mathbf{i}_r)\right]`,
+                    },
+                    { type: "subhead", text: "第二步：利用正交基的完备性" },
+                    { type: "p", text: String.raw`对于任意两个矢量 $\mathbf{a}$、$\mathbf{b}$，有：` },
+                    {
+                      type: "formula",
+                      tex: String.raw`\sum_{k=1}^{3} (\mathbf{a} \cdot \mathbf{i}_k)(\mathbf{i}_k \cdot \mathbf{b}) = \mathbf{a} \cdot \mathbf{b}`,
+                      num: "（8）",
+                    },
+                    { type: "p", text: "因此，上式可化简为：" },
+                    {
+                      type: "formula",
+                      tex: String.raw`e_{ijk} e_{kqr} = (\mathbf{i}_i \times \mathbf{i}_j) \cdot (\mathbf{i}_q \times \mathbf{i}_r)`,
+                    },
+                    { type: "subhead", text: "第三步：利用拉格朗日恒等式" },
+                    { type: "p", text: "由矢量三重积公式：" },
+                    {
+                      type: "formula",
+                      tex: String.raw`\mathbf{b} \times (\mathbf{c} \times \mathbf{d}) = \mathbf{c}(\mathbf{b} \cdot \mathbf{d}) - \mathbf{d}(\mathbf{b} \cdot \mathbf{c})`,
+                      num: "（9）",
+                    },
+                    { type: "p", text: "可得：" },
+                    {
+                      type: "formula",
+                      tex: String.raw`(\mathbf{a} \times \mathbf{b}) \cdot (\mathbf{c} \times \mathbf{d}) = (\mathbf{a} \cdot \mathbf{c})(\mathbf{b} \cdot \mathbf{d}) - (\mathbf{a} \cdot \mathbf{d})(\mathbf{b} \cdot \mathbf{c})`,
+                      num: "（10）",
+                    },
+                    { type: "p", text: "代入后：" },
+                    {
+                      type: "formula",
+                      tex: String.raw`e_{ijk} e_{kqr} = (\mathbf{i}_i \cdot \mathbf{i}_q)(\mathbf{i}_j \cdot \mathbf{i}_r) - (\mathbf{i}_i \cdot \mathbf{i}_r)(\mathbf{i}_j \cdot \mathbf{i}_q)`,
+                    },
+                    { type: "subhead", text: "第四步：利用正交归一关系" },
+                    { type: "p", text: "由于：" },
+                    {
+                      type: "formula",
+                      tex: String.raw`\mathbf{i}_i \cdot \mathbf{i}_j = \delta_{ij}`,
+                      num: "（1）",
+                    },
+                    { type: "p", text: "所以：" },
+                    {
+                      type: "formula",
+                      tex: String.raw`e_{ijk} e_{kqr} = \delta_{iq}\delta_{jr} - \delta_{ir}\delta_{jq}`,
+                      num: "（5）",
+                    },
+                    { type: "p", text: "证毕。" },
+                  ],
+                },
+                {
+                  type: "derivation",
+                  tone: "alt",
+                  title: "更简单的证明（Word 橙色补充：ε-δ 行列式恒等式）",
+                  open: true,
+                  steps: [
+                    { type: "p", tone: "note", text: String.raw`1. 首先利用 $\varepsilon$-$\delta$ 恒等式（$\varepsilon_{ijk}$ 与 $e_{ijk}$ 同义）：` },
+                    {
+                      type: "formula",
+                      tex: String.raw`\varepsilon_{ijk}\varepsilon_{kqr} = \begin{vmatrix} \delta_{ik} & \delta_{iq} & \delta_{ir} \\ \delta_{jk} & \delta_{jq} & \delta_{jr} \\ \delta_{kk} & \delta_{kq} & \delta_{kr} \end{vmatrix}`,
+                      num: "（11）",
+                    },
+                    { type: "p", tone: "note", text: "2. 按照行列式展开：" },
+                    {
+                      type: "formula",
+                      tex: String.raw`\varepsilon_{ijk}\varepsilon_{kqr} = \delta_{ik}\delta_{jq}\delta_{kr} + \delta_{jk}\delta_{kq}\delta_{ir} + \delta_{kk}\delta_{iq}\delta_{jr} - \delta_{kk}\delta_{jq}\delta_{ir} - \delta_{jk}\delta_{iq}\delta_{kr} - \delta_{ik}\delta_{kq}\delta_{jr}`,
+                    },
+                    { type: "p", tone: "note", text: String.raw`3. 利用 Kronecker 符号的缩并性质，这里用到三个关系：` },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \delta_{ik}\delta_{kr} &= \delta_{ir} \\ \delta_{jk}\delta_{kq} &= \delta_{jq} \\ \delta_{kk} &= \delta_{11} + \delta_{22} + \delta_{33} = 3 \end{aligned}`,
+                      num: "（12）",
+                    },
+                    { type: "p", tone: "note", text: "代入上面的六项：" },
+                    {
+                      type: "formula",
+                      tex: String.raw`= \delta_{ir}\delta_{jq} + \delta_{ir}\delta_{jq} + 3\delta_{iq}\delta_{jr} - 3\delta_{ir}\delta_{jq} - \delta_{iq}\delta_{jr} - \delta_{iq}\delta_{jr}`,
+                    },
+                    { type: "p", tone: "note", text: "合并同类项：" },
+                    {
+                      type: "formula",
+                      tex: String.raw`\varepsilon_{ijk}\varepsilon_{kqr} = \delta_{iq}\delta_{jr} - \delta_{ir}\delta_{jq}`,
+                      num: "（5）",
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              heading: "3–5. 矢量的表示方式、点积与矢量积（式 1-20）",
+              paragraphs: [
+                String.raw`采用爱因斯坦求和约定（同一项中成对出现的重复指标默认从 $1$ 到 $3$ 求和），可用分量或方向余弦 $\alpha_k, \beta_l$ 表示矢量 $\mathbf{u}, \mathbf{v}$ 及其点积、叉积。`,
+              ],
+              blocks: [
+                { type: "subhead", text: String.raw`3. 矢量 $\mathbf{u}, \mathbf{v}$ 表示方式（教材式 1-20）` },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{u} = u_k \mathbf{i}_k = |\mathbf{u}|\alpha_k \mathbf{i}_k, \quad \alpha_k = \frac{u_k}{|\mathbf{u}|}`,
+                  num: "（13）",
+                },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{v} = v_l \mathbf{i}_l = |\mathbf{v}|\beta_l \mathbf{i}_l, \quad \beta_l = \frac{v_l}{|\mathbf{v}|}`,
+                  num: "（14）",
+                },
+                { type: "subhead", text: String.raw`4. $\mathbf{u}, \mathbf{v}$ 点积` },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{u} \cdot \mathbf{v} = u_k v_k = |\mathbf{u}||\mathbf{v}|\cos\theta`,
+                  num: "（15）",
+                },
+                { type: "subhead", text: String.raw`5. $\mathbf{u}, \mathbf{v}$ 矢量积` },
+                {
+                  type: "formula",
+                  tex: String.raw`\begin{aligned} \mathbf{u} \times \mathbf{v} &= u_k v_l \mathbf{i}_k \times \mathbf{i}_l \\ &= e_{klm} u_k v_l \mathbf{i}_m \\ &= e_{klm}|\mathbf{u}||\mathbf{v}|\alpha_k\beta_l\mathbf{i}_m \\ &= |\mathbf{u}||\mathbf{v}|\sin\theta\,\mathbf{n} \end{aligned}`,
+                  num: "（16）",
+                },
+                {
+                  type: "p",
+                  text: String.raw`$\varepsilon_{klm}\alpha_k\beta_l$ 这一整块，本质就是 $\sin\theta$ 乘以单位法向量 $\mathbf{n}$ 在 $\mathbf{i}_m$ 上的分量。`,
+                },
+              ],
+            },
+            {
+              heading: "6–9. 二阶张量、单位张量、置换张量与任意阶张量（式 1-26）",
+              paragraphs: [
+                "将两个或多个矢量通过并矢积（张量积 $\\otimes$）组合，即可在直角坐标系基底下表示二阶张量、单位张量、置换张量及任意阶张量。",
+              ],
+              blocks: [
+                { type: "subhead", text: "6. 二阶张量" },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{T} = T_{kl}\mathbf{i}_k \otimes \mathbf{i}_l`,
+                  num: "（17）",
+                },
+                { type: "p", tone: "note", text: String.raw`注：$\otimes$ 代表并矢（张量积）。` },
+                {
+                  type: "table",
+                  headers: ["运算", "符号", "运算结果"],
+                  rows: [
+                    ["点积", String.raw`$\mathbf{a} \cdot \mathbf{b}$`, "标量"],
+                    ["叉积", String.raw`$\mathbf{a} \times \mathbf{b}$`, "矢量"],
+                    ["张量积（并矢积）", String.raw`$\mathbf{a} \otimes \mathbf{b}$`, "二阶张量"],
+                  ],
+                },
+                {
+                  type: "cards",
+                  items: [
+                    {
+                      title: "点积：矢量 → 标量",
+                      formula: "3 + 3 → 1",
+                      accent: "green",
+                      desc: "两个三维矢量运算，得到一个标量。",
+                    },
+                    {
+                      title: "叉积：矢量 → 矢量",
+                      formula: "3 + 3 → 3",
+                      accent: "blue",
+                      desc: "两个三维矢量运算，得到一个三维矢量。",
+                    },
+                    {
+                      title: "张量积：矢量 → 二阶张量",
+                      formula: "3 + 3 → 3 × 3",
+                      accent: "orange",
+                      desc: "两个三维矢量运算，得到一个 3×3 二阶张量。",
+                    },
+                  ],
+                },
+                {
+                  type: "table",
+                  caption: "还有三个性质值得记住：",
+                  headers: ["运算", "交换顺序", "重要性质"],
+                  rows: [
+                    ["点积", "可以", String.raw`$\mathbf{a} \cdot \mathbf{b} = \mathbf{b} \cdot \mathbf{a}$`],
+                    ["叉积", "不可以", String.raw`$\mathbf{a} \times \mathbf{b} = -\mathbf{b} \times \mathbf{a}$`],
+                    ["张量积", "一般不可以", String.raw`$\mathbf{a} \otimes \mathbf{b} \neq \mathbf{b} \otimes \mathbf{a}$`],
+                  ],
+                },
+                {
+                  type: "p",
+                  text: "最后两条需要特别注意：叉积交换顺序会改变符号；张量积交换顺序通常会改变张量本身。",
+                },
+                { type: "subhead", text: "7. 单位张量" },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{I} = \delta_{kl}\mathbf{i}_k \otimes \mathbf{i}_l`,
+                  num: "（18）",
+                },
+                { type: "p", tone: "note", text: "即：" },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{I} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}`,
+                  num: "（19）",
+                },
+                { type: "subhead", text: "8. 置换张量" },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{e} = e_{klm}\mathbf{i}_k \otimes \mathbf{i}_l \otimes \mathbf{i}_m`,
+                  num: "（20）",
+                },
+                { type: "subhead", text: "9. 任意阶张量（教材式 1-26）" },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{T} = T_{k_1 k_2 \cdots k_m}\mathbf{i}_{k_1} \otimes \mathbf{i}_{k_2} \otimes \cdots \otimes \mathbf{i}_{k_m}`,
+                  num: "（21）",
+                },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{S} = S_{l_1 l_2 \cdots l_n}\mathbf{i}_{l_1} \otimes \mathbf{i}_{l_2} \otimes \cdots \otimes \mathbf{i}_{l_n}`,
+                  num: "（22）",
+                },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{T} \otimes \mathbf{S} = T_{k_1 k_2 \cdots k_m} S_{l_1 l_2 \cdots l_n}\,\mathbf{i}_{k_1} \otimes \mathbf{i}_{k_2} \otimes \cdots \otimes \mathbf{i}_{k_m} \otimes \mathbf{i}_{l_1} \otimes \cdots \otimes \mathbf{i}_{l_n}`,
+                  num: "（23）",
+                },
+              ],
+            },
+            {
+              heading: "10. 张量间的点积（教材式 1-27）",
+              paragraphs: [
+                "张量点积会使相邻两个基矢量做内积并发生一次缩并，阶数共降低 2 阶（蓝框为基本运算法则，红框为作业证明公式）。",
+              ],
+              blocks: [
+                {
+                  type: "formula",
+                  label: "①",
+                  box: "blue",
+                  tex: String.raw`\mathbf{u} \cdot \mathbf{T} = u_k T_{km}\mathbf{i}_m`,
+                  num: "（24）",
+                },
+                {
+                  type: "derivation",
+                  title: "推导 ①：矢量左点乘二阶张量",
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \mathbf{u} \cdot \mathbf{T} &= u_k \mathbf{i}_k \cdot T_{mn}(\mathbf{i}_m \otimes \mathbf{i}_n) \\ &= u_k T_{mn}(\mathbf{i}_k \cdot \mathbf{i}_m)\mathbf{i}_n \\ &= u_k T_{mn}\delta_{km}\mathbf{i}_n \\ &= u_k T_{kn}\mathbf{i}_n \end{aligned}`,
+                    },
+                    { type: "p", text: String.raw`将哑指标 $n$ 改写为 $m$，即得 $\mathbf{u}\cdot\mathbf{T} = u_k T_{km}\mathbf{i}_m$。` },
+                  ],
+                },
+                { type: "p", tone: "note", text: "注：并矢点积的缩并位置决定保留哪个矢量：" },
+                {
+                  type: "table",
+                  headers: ["运算", "结果", "保留哪个矢量"],
+                  rows: [
+                    [String.raw`$\mathbf{a} \cdot (\mathbf{b} \otimes \mathbf{c})$`, String.raw`$(\mathbf{a} \cdot \mathbf{b})\mathbf{c}$`, String.raw`后面的 $\mathbf{c}$`],
+                    [String.raw`$(\mathbf{a} \otimes \mathbf{b}) \cdot \mathbf{c}$`, String.raw`$\mathbf{a}(\mathbf{b} \cdot \mathbf{c})$`, String.raw`前面的 $\mathbf{a}$`],
+                    [String.raw`$(\mathbf{a} \otimes \mathbf{b}) : (\mathbf{c} \otimes \mathbf{d})$`, String.raw`$(\mathbf{a} \cdot \mathbf{c})(\mathbf{b} \cdot \mathbf{d})$`, "标量"],
+                  ],
+                },
+                {
+                  type: "formula",
+                  label: "②",
+                  box: "blue",
+                  tex: String.raw`\mathbf{T} \cdot \mathbf{S} = T_{kl} S_{ln}\mathbf{i}_k \otimes \mathbf{i}_n`,
+                  num: "（25）",
+                },
+                {
+                  type: "derivation",
+                  title: "推导 ②：二阶张量与二阶张量点积",
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \mathbf{T} \cdot \mathbf{S} &= T_{kl} S_{mn}(\mathbf{i}_k \otimes \mathbf{i}_l) \cdot (\mathbf{i}_m \otimes \mathbf{i}_n) \\ &= T_{kl} S_{mn}(\mathbf{i}_l \cdot \mathbf{i}_m)(\mathbf{i}_k \otimes \mathbf{i}_n) \\ &= T_{kl} S_{mn}\delta_{lm}(\mathbf{i}_k \otimes \mathbf{i}_n) \\ &= T_{km} S_{mn}(\mathbf{i}_k \otimes \mathbf{i}_n) \end{aligned}`,
+                    },
+                    { type: "p", text: String.raw`将哑指标 $m$ 改写为 $l$，即得 $\mathbf{T}\cdot\mathbf{S} = T_{kl}S_{ln}\mathbf{i}_k\otimes\mathbf{i}_n$。` },
+                  ],
+                },
+                {
+                  type: "formula",
+                  label: "③",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`\mathbf{u} \cdot \mathbf{T} \cdot \mathbf{v} = (\mathbf{u} \cdot \mathbf{T}) \cdot \mathbf{v} = \mathbf{u} \cdot (\mathbf{T} \cdot \mathbf{v})`,
+                  num: "（26）",
+                },
+                {
+                  type: "derivation",
+                  title: "推导 ③：二次型点积结合律",
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\mathbf{u} = u_i\mathbf{i}_i, \quad \mathbf{T} = T_{ij}\mathbf{i}_i \otimes \mathbf{i}_j, \quad \mathbf{v} = v_j\mathbf{i}_j`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\mathbf{u} \cdot \mathbf{T} = u_i T_{ij}\mathbf{i}_j`,
+                      num: "（24）",
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`(\mathbf{u} \cdot \mathbf{T}) \cdot \mathbf{v} = u_i T_{ij}\mathbf{i}_j \cdot v_k\mathbf{i}_k = u_i T_{ij} v_k \delta_{jk} = u_i T_{ij} v_j`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\mathbf{T} \cdot \mathbf{v} = T_{ij} v_j\mathbf{i}_i`,
+                      num: "（27）",
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\mathbf{u} \cdot (\mathbf{T} \cdot \mathbf{v}) = u_k\mathbf{i}_k \cdot T_{ij} v_j\mathbf{i}_i = u_k T_{ij} v_j \delta_{ki} = u_i T_{ij} v_j`,
+                    },
+                  ],
+                },
+                {
+                  type: "formula",
+                  label: "④",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`\mathbf{u}(\mathbf{v} \cdot \mathbf{w}) = (\mathbf{u} \otimes \mathbf{v}) \cdot \mathbf{w}`,
+                  num: "（28）",
+                },
+                {
+                  type: "derivation",
+                  title: "推导 ④：并矢与矢量右点积",
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} (\mathbf{u} \otimes \mathbf{v}) \cdot \mathbf{w} &= (u_i\mathbf{i}_i \otimes v_j\mathbf{i}_j) \cdot (w_k\mathbf{i}_k) \\ &= u_i v_j w_k \delta_{jk}\mathbf{i}_i \\ &= u_i (v_j w_j)\mathbf{i}_i \\ &= \mathbf{u}(\mathbf{v} \cdot \mathbf{w}) \end{aligned}`,
+                    },
+                  ],
+                },
+                {
+                  type: "p",
+                  tone: "note",
+                  text: String.raw`二阶张量与矢量进行点积时，会发生缩并，原来的二阶张量就变成了一阶张量（矢量）：$(\mathbf{a} \otimes \mathbf{b}) \cdot \mathbf{c} = \mathbf{a}(\mathbf{b} \cdot \mathbf{c})$（28）。（PPT 第 3 页式 1-27 印作 $\mathbf{u}\cdot(\mathbf{v}\cdot\mathbf{w})$，其中第一个点号意为标量数乘，Word 讲义规范写作 $\mathbf{u}(\mathbf{v}\cdot\mathbf{w})$。）`,
+                },
+              ],
+            },
+            {
+              heading: "11. 张量间的叉积（教材式 1-29）",
+              paragraphs: [
+                "张量间的叉积发生在相邻两个基矢量之间，阶数为两张量阶数之和减 1。以下 ①②（蓝框）为基本展开式，③④⑤（红框）为作业证明恒等式。",
+              ],
+              blocks: [
+                {
+                  type: "formula",
+                  label: "①",
+                  box: "blue",
+                  tex: String.raw`\mathbf{T} \times \mathbf{u} = T_{kl} u_m e_{lmn}\mathbf{i}_k \otimes \mathbf{i}_n`,
+                  num: "（29）",
+                },
+                {
+                  type: "derivation",
+                  title: "推导 ①：二阶张量右叉乘矢量",
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \mathbf{T} \times \mathbf{u} &= T_{mn}\mathbf{i}_m \otimes \mathbf{i}_n \times u_k\mathbf{i}_k \\ &= T_{mn} u_k \mathbf{i}_m \otimes (\mathbf{i}_n \times \mathbf{i}_k) \\ &= T_{mn} u_k \mathbf{i}_m \otimes e_{nkl}\mathbf{i}_l \\ &= T_{mn} u_k e_{nkl}\mathbf{i}_m \otimes \mathbf{i}_l \end{aligned}`,
+                    },
+                    { type: "p", text: String.raw`将哑指标 $(m,n,k,l)$ 换名为 $(k,l,m,n)$，即得式（29）。` },
+                  ],
+                },
+                {
+                  type: "formula",
+                  label: "②",
+                  box: "blue",
+                  tex: String.raw`\mathbf{T} \times \mathbf{S} = T_{kl} S_{mn} e_{lmr}\mathbf{i}_k \otimes \mathbf{i}_r \otimes \mathbf{i}_n`,
+                  num: "（30）",
+                },
+                {
+                  type: "derivation",
+                  title: "推导 ②：二阶张量与二阶张量叉积",
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \mathbf{T} \times \mathbf{S} &= T_{kl}\mathbf{i}_k \otimes \mathbf{i}_l \times S_{mn}\mathbf{i}_m \otimes \mathbf{i}_n \\ &= T_{kl} S_{mn}\mathbf{i}_k \otimes (\mathbf{i}_l \times \mathbf{i}_m) \otimes \mathbf{i}_n \\ &= T_{kl} S_{mn}\mathbf{i}_k \otimes e_{lmp}\mathbf{i}_p \otimes \mathbf{i}_n \\ &= e_{lmp} T_{kl} S_{mn}\mathbf{i}_k \otimes \mathbf{i}_p \otimes \mathbf{i}_n \end{aligned}`,
+                    },
+                    { type: "p", text: String.raw`将哑指标 $p$ 记为 $r$，即得式（30）。` },
+                  ],
+                },
+                {
+                  type: "formula",
+                  label: "③",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`\mathbf{u} \times \mathbf{T} \times \mathbf{v} = (\mathbf{u} \times \mathbf{T}) \times \mathbf{v} = \mathbf{u} \times (\mathbf{T} \times \mathbf{v})`,
+                  num: "（31）",
+                },
+                {
+                  type: "derivation",
+                  title: "推导 ③：矢量与二阶张量双重叉积结合律",
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} (\mathbf{u} \times \mathbf{T}) \times \mathbf{v} &= \left[(u_i\mathbf{i}_i) \times (T_{jk}\mathbf{i}_j \otimes \mathbf{i}_k)\right] \times (v_l\mathbf{i}_l) \\ &= \left[u_i T_{jk}(\mathbf{i}_i \times \mathbf{i}_j) \otimes \mathbf{i}_k\right] \times (v_l\mathbf{i}_l) \\ &= u_i T_{jk} v_l (\mathbf{i}_i \times \mathbf{i}_j) \otimes (\mathbf{i}_k \times \mathbf{i}_l) \\ &= u_i T_{jk} v_l \varepsilon_{ijm}\varepsilon_{kln}\mathbf{i}_m \otimes \mathbf{i}_n \end{aligned}`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \mathbf{u} \times (\mathbf{T} \times \mathbf{v}) &= (u_i\mathbf{i}_i) \times \left[(T_{jk}\mathbf{i}_j \otimes \mathbf{i}_k) \times (v_l\mathbf{i}_l)\right] \\ &= (u_i\mathbf{i}_i) \times \left[T_{jk} v_l \mathbf{i}_j \otimes (\mathbf{i}_k \times \mathbf{i}_l)\right] \\ &= u_i T_{jk} v_l (\mathbf{i}_i \times \mathbf{i}_j) \otimes (\mathbf{i}_k \times \mathbf{i}_l) \\ &= u_i T_{jk} v_l \varepsilon_{ijm}\varepsilon_{kln}\mathbf{i}_m \otimes \mathbf{i}_n \end{aligned}`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\therefore (\mathbf{u} \times \mathbf{T}) \times \mathbf{v} = \mathbf{u} \times (\mathbf{T} \times \mathbf{v})`,
+                    },
+                  ],
+                },
+                {
+                  type: "formula",
+                  label: "④",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`\mathbf{u} \times (\mathbf{v} \times \mathbf{T}) = \mathbf{v} \otimes (\mathbf{u} \cdot \mathbf{T}) - (\mathbf{u} \cdot \mathbf{v})\mathbf{T}`,
+                  num: "（32）",
+                },
+                {
+                  type: "derivation",
+                  title: "推导 ④：张量形式的三重叉积展开",
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \mathbf{u} \times (\mathbf{v} \times \mathbf{T}) &= (u_i\mathbf{i}_i) \times \left[(v_j\mathbf{i}_j) \times (T_{kl}\mathbf{i}_k \otimes \mathbf{i}_l)\right] \\ &= u_i v_j T_{kl}\left[\mathbf{i}_i \times (\mathbf{i}_j \times \mathbf{i}_k)\right] \otimes \mathbf{i}_l \\ &= u_i v_j T_{kl}(\delta_{ik}\mathbf{i}_j - \delta_{ij}\mathbf{i}_k) \otimes \mathbf{i}_l \\ &= u_i v_j T_{kl}\delta_{ik}\mathbf{i}_j \otimes \mathbf{i}_l - u_i v_j T_{kl}\delta_{ij}\mathbf{i}_k \otimes \mathbf{i}_l \\ &= u_k v_j T_{kl}\mathbf{i}_j \otimes \mathbf{i}_l - u_i v_i T_{kl}\mathbf{i}_k \otimes \mathbf{i}_l \\ &= v_j\mathbf{i}_j \otimes (u_k T_{kl}\mathbf{i}_l) - (u_i v_i) T_{kl}\mathbf{i}_k \otimes \mathbf{i}_l \\ &= \mathbf{v} \otimes (\mathbf{u} \cdot \mathbf{T}) - (\mathbf{u} \cdot \mathbf{v})\mathbf{T} \end{aligned}`,
+                    },
+                  ],
+                },
+                {
+                  type: "formula",
+                  label: "⑤",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`(\mathbf{u} \times \mathbf{v}) \cdot \mathbf{T} = \mathbf{u} \cdot (\mathbf{v} \times \mathbf{T}) = -\mathbf{v} \cdot (\mathbf{u} \times \mathbf{T})`,
+                  num: "（33）",
+                },
+                {
+                  type: "derivation",
+                  title: "推导 ⑤：矢量与张量混合积轮换关系",
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} (\mathbf{u} \times \mathbf{v}) \cdot \mathbf{T} &= (\varepsilon_{kij} u_i v_j \mathbf{i}_k) \cdot (T_{lm}\mathbf{i}_l \otimes \mathbf{i}_m) \\ &= \varepsilon_{kij} u_i v_j T_{lm}\left[\mathbf{i}_k \cdot (\mathbf{i}_l \otimes \mathbf{i}_m)\right] \\ &= \varepsilon_{kij} u_i v_j T_{lm}(\mathbf{i}_k \cdot \mathbf{i}_l)\mathbf{i}_m \\ &= \varepsilon_{kij} u_i v_j T_{lm}\delta_{kl}\mathbf{i}_m \\ &= \varepsilon_{kij} u_i v_j T_{km}\mathbf{i}_m \end{aligned}`,
+                    },
+                    { type: "p", text: "记作：" },
+                    {
+                      type: "formula",
+                      tex: String.raw`A = \varepsilon_{kij} u_i v_j T_{km}\mathbf{i}_m`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \mathbf{u} \cdot (\mathbf{v} \times \mathbf{T}) &= (u_p\mathbf{i}_p) \cdot \left[\varepsilon_{ijk} v_j T_{kl}(\mathbf{i}_i \otimes \mathbf{i}_l)\right] \\ &= u_p \varepsilon_{ijk} v_j T_{kl}\left[\mathbf{i}_p \cdot (\mathbf{i}_i \otimes \mathbf{i}_l)\right] \\ &= u_p \varepsilon_{ijk} v_j T_{kl}(\mathbf{i}_p \cdot \mathbf{i}_i)\mathbf{i}_l \\ &= u_p \varepsilon_{ijk} v_j T_{kl}\delta_{pi}\mathbf{i}_l \\ &= \varepsilon_{ijk} u_i v_j T_{kl}\mathbf{i}_l \\ &= \varepsilon_{kij} u_i v_j T_{km}\mathbf{i}_m \end{aligned}`,
+                    },
+                    { type: "p", text: "记作：" },
+                    {
+                      type: "formula",
+                      tex: String.raw`A = \varepsilon_{kij} u_i v_j T_{km}\mathbf{i}_m`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \mathbf{v} \cdot (\mathbf{u} \times \mathbf{T}) &= (v_p\mathbf{i}_p) \cdot \left[\varepsilon_{ijk} u_j T_{kl}(\mathbf{i}_i \otimes \mathbf{i}_l)\right] \\ &= v_p \varepsilon_{ijk} u_j T_{kl}(\mathbf{i}_p \cdot \mathbf{i}_i)\mathbf{i}_l \\ &= v_p \varepsilon_{ijk} u_j T_{kl}\delta_{pi}\mathbf{i}_l \\ &= v_i \varepsilon_{ijk} u_j T_{kl}\mathbf{i}_l \\ &= v_j \varepsilon_{jik} u_i T_{kl}\mathbf{i}_l \\ &= -\varepsilon_{ijk} u_i v_j T_{kl}\mathbf{i}_l \\ &= -\varepsilon_{kij} u_i v_j T_{km}\mathbf{i}_m \end{aligned}`,
+                    },
+                    { type: "p", text: "记作：" },
+                    {
+                      type: "formula",
+                      tex: String.raw`-A = -\varepsilon_{kij} u_i v_j T_{km}\mathbf{i}_m`,
+                    },
+                    { type: "p", text: String.raw`由此即证 $(\mathbf{u}\times\mathbf{v})\cdot\mathbf{T} = \mathbf{u}\cdot(\mathbf{v}\times\mathbf{T}) = -\mathbf{v}\cdot(\mathbf{u}\times\mathbf{T})$。` },
+                  ],
+                },
+              ],
+            },
+            {
+              heading: "补充（§1-4-4）：坐标变换",
+              paragraphs: [
+                String.raw`研究同一矢量 $\mathbf{x} = x_k\mathbf{i}_k = \bar{x}_k\bar{\mathbf{i}}_k$ 在旧直角坐标系 $Ox_1x_2x_3$ 与旋转后的新直角坐标系 $O\bar{x}_1\bar{x}_2\bar{x}_3$ 之间的转换关系（对应 Word 讲义 §1-4-4 及课程 2 PPT 第 6 页）。`,
+              ],
+              blocks: [
+                {
+                  type: "figure",
+                  src: "./assets/s1-4-coordinate-transform.png",
+                  width: 396,
+                  height: 465,
+                  alt: "图 1-2 坐标变换，展示旧坐标系 x1, x2, x3（基矢 i1, i2, i3）与新坐标系 x̄1, x̄2, x̄3（基矢 ī1, ī2, ī3）以及同一矢量 x 的两种分解",
+                  caption: "图 1-2 坐标变换（Word 讲义 §1-4-4 / PPT 课程 2 第 6 页）。",
+                },
+                { type: "subhead", text: "1. 新旧坐标轴夹角的方向余弦" },
+                { type: "p", text: "这里的方向余弦就是两个单位基向量之间夹角的余弦。" },
+                {
+                  type: "formula",
+                  tex: String.raw`Q_{kl} = \bar{\mathbf{i}}_k \cdot \mathbf{i}_l = \mathbf{i}_l \cdot \bar{\mathbf{i}}_k`,
+                },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{Q} = Q_{kl}\bar{\mathbf{i}}_k \otimes \mathbf{i}_l`,
+                },
+                {
+                  type: "formula",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`\bar{\mathbf{i}}_k = Q_{kl}\mathbf{i}_l`,
+                },
+                {
+                  type: "derivation",
+                  title: "推导：新基矢用旧基矢展开",
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\bar{\mathbf{i}}_k = (\bar{\mathbf{i}}_k \cdot \mathbf{i}_l)\mathbf{i}_l = Q_{kl}\mathbf{i}_l`,
+                    },
+                  ],
+                },
+                {
+                  type: "formula",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`\mathbf{i}_k = Q_{lk}\bar{\mathbf{i}}_l`,
+                },
+                {
+                  type: "derivation",
+                  title: "推导：旧基矢用新基矢展开",
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\mathbf{i}_k = (\mathbf{i}_k \cdot \bar{\mathbf{i}}_l)\bar{\mathbf{i}}_l = Q_{lk}\bar{\mathbf{i}}_l`,
+                    },
+                  ],
+                },
+                {
+                  type: "p",
+                  tone: "note",
+                  text: String.raw`注：$Q_{kl}$ 中变化后（字母上面带横杆）的坐标轴指标写在前面，如 $k$ 就是变化后的坐标轴 $\bar{\mathbf{i}}_k$，$l$ 是原坐标轴 $\mathbf{i}_l$。`,
+                },
+                { type: "subhead", text: "2. 特性（张量表示与矩阵表示）" },
+                {
+                  type: "formula",
+                  label: "①",
+                  box: "blue",
+                  tex: String.raw`Q_{km} Q_{lm} = \delta_{kl}`,
+                },
+                {
+                  type: "derivation",
+                  title: "推导 ①：行正交关系",
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \delta_{kl} &= \bar{\mathbf{i}}_k \cdot \bar{\mathbf{i}}_l \\ &= (Q_{km}\mathbf{i}_m) \cdot (Q_{ln}\mathbf{i}_n) \\ &= Q_{km} Q_{ln}(\mathbf{i}_m \cdot \mathbf{i}_n) \\ &= Q_{km} Q_{ln}\delta_{mn} \\ &= Q_{km} Q_{lm} \end{aligned}`,
+                    },
+                  ],
+                },
+                {
+                  type: "formula",
+                  label: "②",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`Q_{km} Q_{kl} = \delta_{lm}`,
+                },
+                {
+                  type: "derivation",
+                  title: "推导 ②：列正交关系（PPT 记作 $Q_{kl}Q_{km} = \\delta_{lm}$）",
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \delta_{lm} &= \mathbf{i}_l \cdot \mathbf{i}_m \\ &= (Q_{kl}\bar{\mathbf{i}}_k) \cdot (Q_{nm}\bar{\mathbf{i}}_n) \\ &= Q_{kl} Q_{nm}(\bar{\mathbf{i}}_k \cdot \bar{\mathbf{i}}_n) \\ &= Q_{kl} Q_{nm}\delta_{kn} \\ &= Q_{kl} Q_{km} \end{aligned}`,
+                    },
+                  ],
+                },
+                { type: "p", text: "矩阵表示：" },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{Q} \cdot \mathbf{Q}^{\mathrm{T}} = \mathbf{Q}^{\mathrm{T}} \cdot \mathbf{Q} = \mathbf{I}`,
+                },
+                {
+                  type: "derivation",
+                  tone: "alt",
+                  title: "注：矩阵乘积与正交性对照（Word 橙色补充）",
+                  open: true,
+                  steps: [
+                    { type: "p", tone: "note", text: String.raw`矩阵 $A$ 乘矩阵 $B$，第 $k$ 行、第 $l$ 列的元素为：` },
+                    {
+                      type: "formula",
+                      tex: String.raw`(AB)_{kl} = \sum_m A_{km} B_{ml}`,
+                    },
+                    { type: "p", tone: "note", text: String.raw`现在令 $A$ 为 $\mathbf{Q}$，$B$ 为 $\mathbf{Q}$ 的转置：` },
+                    {
+                      type: "formula",
+                      tex: String.raw`(\mathbf{Q}\mathbf{Q}^{\mathrm{T}})_{kl} = \sum_m Q_{km}(Q^{\mathrm{T}})_{ml}`,
+                    },
+                    { type: "p", tone: "note", text: "而转置矩阵有一个性质：" },
+                    {
+                      type: "formula",
+                      tex: String.raw`(Q^{\mathrm{T}})_{ml} = Q_{lm}`,
+                    },
+                    { type: "p", tone: "note", text: "因此：" },
+                    {
+                      type: "formula",
+                      tex: String.raw`(\mathbf{Q}\mathbf{Q}^{\mathrm{T}})_{kl} = \sum_m Q_{km} Q_{lm} = \delta_{kl}`,
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+          question: String.raw`设三维空间中有不共线的单位矢量 $\mathbf{u}, \mathbf{v}, \mathbf{w}$，试问 $(\mathbf{u}\otimes\mathbf{v})\cdot\mathbf{w}$ 与 $\mathbf{u}\cdot(\mathbf{v}\otimes\mathbf{w})$ 是否总是相等？一般二阶张量 $\mathbf{T}$ 与矢量 $\mathbf{u}$ 的点积 $\mathbf{u}\cdot\mathbf{T}$ 与 $\mathbf{T}\cdot\mathbf{u}$ 又在什么条件下相等？`,
+          answer: String.raw`一般不相等。$(\mathbf{u}\otimes\mathbf{v})\cdot\mathbf{w} = \mathbf{u}(\mathbf{v}\cdot\mathbf{w})$ 沿 $\mathbf{u}$ 方向，而 $\mathbf{u}\cdot(\mathbf{v}\otimes\mathbf{w}) = (\mathbf{u}\cdot\mathbf{v})\mathbf{w}$ 沿 $\mathbf{w}$ 方向；由于 $\mathbf{u}$ 与 $\mathbf{w}$ 不共线，二者仅在 $\mathbf{v}\cdot\mathbf{w}=0$ 且 $\mathbf{u}\cdot\mathbf{v}=0$ 时同时为零矢量。同理，由 $(\mathbf{u}\cdot\mathbf{T})_m = u_k T_{km}$、$(\mathbf{T}\cdot\mathbf{u})_m = T_{mk} u_k$ 可知，只有当 $\mathbf{T}$ 为对称张量（$T_{km}=T_{mk}$）或 $\mathbf{u}$ 恰好属于 $\mathbf{T}-\mathbf{T}^{\mathrm{T}}$ 的零空间时，才有 $\mathbf{u}\cdot\mathbf{T} = \mathbf{T}\cdot\mathbf{u}$。`,
+          source: "依据颜志淼《连续介质力学》课程 1（2026 年 9 月 23 日）第 14 页、课程 2（2026 年 9 月 30 日）第 2–3、6 页与《课堂》Word 讲义 §1-4、§1-4-4 整理。配图取自 Word 讲义原图，课堂自测为补充。",
+        },
       ],
     },
   ],
