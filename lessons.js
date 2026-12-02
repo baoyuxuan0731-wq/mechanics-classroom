@@ -1313,7 +1313,7 @@ window.course = {
                 {
                   type: "p",
                   tone: "note",
-                  text: String.raw`{o:L 法跟踪特定质点，其 }{box:物质坐标标签}{o: }$\mathbf{X}${o: 是质点在参考构形中的永久编号，不随时间改变（}$\frac{\mathrm{d}X_K}{\mathrm{d}t} = 0${o:）；因此对时间求全导数就等于直接对 }$t${o: 求偏导数，不出现额外对流项。}`,
+                  text: "{o:L 法跟踪特定质点，其 }{box:物质坐标标签}{o: }$\\mathbf{X}${o: 是质点在参考构形中的永久编号，不随时间改变（}$\\frac{\\mathrm{d}X_K}{\\mathrm{d}t} = 0${o:）；因此对时间求全导数就等于直接对 }$t${o: 求偏导数，不出现额外对流项。}",
                 },
                 { type: "subhead", text: "（2）E 法（Euler 空间描述）与物质导数" },
                 {
@@ -1341,7 +1341,7 @@ window.course = {
                     },
                     {
                       type: "p",
-                      text: String.raw`{o:**岩石单轴压缩物理图景：**在岩石单轴压缩试验中，设岩石内部标量物理量场为 }$\varphi(\mathbf{x}, t)${o:，关注某一特定岩石颗粒 $A$，它在时刻 $t$ 的空间位置记为 }$\mathbf{x} = \mathbf{x}_A(t)${o:，该颗粒随时间亲历的物理量就是 }$\varphi_A(t) = \varphi(\mathbf{x}_A(t), t)${o:。}`,
+                      text: "{o:**岩石单轴压缩物理图景：**在岩石单轴压缩试验中，设岩石内部标量物理量场为 }$\\varphi(\\mathbf{x}, t)${o:，关注某一特定岩石颗粒 $A$，它在时刻 $t$ 的空间位置记为 }$\\mathbf{x} = \\mathbf{x}_A(t)${o:，该颗粒随时间亲历的物理量就是 }$\\varphi_A(t) = \\varphi(\\mathbf{x}_A(t), t)${o:。}",
                     },
                     {
                       type: "formula",
@@ -1351,17 +1351,17 @@ window.course = {
                       type: "list",
                       ordered: false,
                       items: [
-                        String.raw`**{o:局部变化率 }$\frac{\partial\varphi}{\partial t}${o:：}**{o:假想介质突然“冻结不动”，固定空间点 }$\mathbf{x}${o: 自身随时间演化带来的变化率（如试样整体加载升级导致的均质损伤增加）。}`,
-                        String.raw`**{o:对流项（运动引起的变化项）}$v_k\frac{\partial\varphi}{\partial x_k} = \mathbf{v}\cdot\nabla\varphi${o:：}**{o:即便空间场本身稳态不变，质点以速度 }$\mathbf{v}${o: 穿过空间梯度 }$\nabla\varphi${o: 时，自身经历的物理量仍会变化。}`,
+                        "**{o:局部变化率 }$\\frac{\\partial\\varphi}{\\partial t}${o:：}**{o:假想介质突然“冻结不动”，固定空间点 }$\\mathbf{x}${o: 自身随时间演化带来的变化率（如试样整体加载升级导致的均质损伤增加）。}",
+                        "**{o:对流项（运动引起的变化项）}$v_k\\frac{\\partial\\varphi}{\\partial x_k} = \\mathbf{v}\\cdot\\nabla\\varphi${o:：}**{o:即便空间场本身稳态不变，质点以速度 }$\\mathbf{v}${o: 穿过空间梯度 }$\\nabla\\varphi${o: 时，自身经历的物理量仍会变化。}",
                       ],
                     },
                     {
                       type: "p",
-                      text: String.raw`{o:**裂纹尖端非均匀损伤演化：**在岩石裂纹尖端附近，损伤分布呈现强烈非均匀性（存在显著 }$\nabla\varphi${o:）。岩石颗粒既处于整体持续加压中（}$\frac{\partial\varphi}{\partial t} \neq 0${o:），又随着压缩和横向扩展迁移穿过损伤梯度区（}$v_k\frac{\partial\varphi}{\partial x_k} \neq 0${o:），故总变化率必须由两项叠加。}`,
+                      text: "{o:**裂纹尖端非均匀损伤演化：**在岩石裂纹尖端附近，损伤分布呈现强烈非均匀性（存在显著 }$\\nabla\\varphi${o:）。岩石颗粒既处于整体持续加压中（}$\\frac{\\partial\\varphi}{\\partial t} \\neq 0${o:），又随着压缩和横向扩展迁移穿过损伤梯度区（}$v_k\\frac{\\partial\\varphi}{\\partial x_k} \\neq 0${o:），故总变化率必须由两项叠加。}",
                     },
                     {
                       type: "p",
-                      text: String.raw`{o:**为何工程中广泛采用 E 法？**L 法直接跟踪“颗粒”，物理解释最直接，但在大变形或流动问题中持续追踪海量质点轨迹极其困难；实际实验测点与数值网格常固定在空间中，利用物质导数 }$\frac{\mathrm{D}}{\mathrm{D}t}${o: 即可从固定的空间观测场反推出真实微元的演化率。}`,
+                      text: "{o:**为何工程中广泛采用 E 法？**L 法直接跟踪“颗粒”，物理解释最直接，但在大变形或流动问题中持续追踪海量质点轨迹极其困难；实际实验测点与数值网格常固定在空间中，利用物质导数 }$\\frac{\\mathrm{D}}{\\mathrm{D}t}${o: 即可从固定的空间观测场反推出真实微元的演化率。}",
                     },
                   ],
                 },
