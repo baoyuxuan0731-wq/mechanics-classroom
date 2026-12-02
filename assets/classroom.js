@@ -24,10 +24,16 @@ function renderMath(el, tex, displayMode) {
   }
 }
 
-function renderRichText(container, text) {
-  container.replaceChildren();
-  if (!text) return;
-  const parts = String(text).split(/(\$[^$]+\$)/g);
+const TEXT_STYLE_MAP = {
+  r: ["span", "txt-red"],
+  rb: ["strong", "txt-red"],
+  b: ["span", "txt-blue"],
+  bb: ["strong", "txt-blue"],
+  o: ["span", "txt-orange"],
+};
+
+function appendRichText(container, text) {
+  const parts = String(text).split(/(\$[^$]+\$|\*\*[^*]+\*\*|\{(?:rb|bb|r|b|o):[^}]+\})/g);
   for (const part of parts) {
     if (!part) continue;
     if (part.startsWith("$") && part.endsWith("$") && part.length > 2) {
@@ -35,10 +41,29 @@ function renderRichText(container, text) {
       span.className = "math-inline";
       renderMath(span, part.slice(1, -1), false);
       container.append(span);
+    } else if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      const strong = document.createElement("strong");
+      appendRichText(strong, part.slice(2, -2));
+      container.append(strong);
     } else {
-      container.append(document.createTextNode(part));
+      const styled = part.match(/^\{(rb|bb|r|b|o):([^}]+)\}$/);
+      if (styled) {
+        const [tag, cls] = TEXT_STYLE_MAP[styled[1]];
+        const el = document.createElement(tag);
+        el.className = cls;
+        appendRichText(el, styled[2]);
+        container.append(el);
+      } else {
+        container.append(document.createTextNode(part));
+      }
     }
   }
+}
+
+function renderRichText(container, text) {
+  container.replaceChildren();
+  if (!text) return;
+  appendRichText(container, text);
 }
 
 function renderFigure(figure) {
@@ -110,6 +135,16 @@ function renderBlock(block) {
       if (block.tone === "note") p.className = "note-callout";
       renderRichText(p, block.text);
       return p;
+    }
+    case "list": {
+      const el = document.createElement(block.ordered ? "ol" : "ul");
+      el.className = "note-list";
+      for (const item of block.items || []) {
+        const li = document.createElement("li");
+        renderRichText(li, item);
+        el.append(li);
+      }
+      return el;
     }
     case "subhead": {
       const h4 = document.createElement("h4");

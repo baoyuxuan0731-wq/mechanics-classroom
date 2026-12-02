@@ -69,12 +69,18 @@ h1 { font-size: clamp(2.6rem, 5.4vw, 4.6rem); font-weight: 800; line-height: 1.1
 .note-callout { margin-top: 10px; padding: 9px 14px; border-left: 3px solid #d96b27; border-radius: 0 7px 7px 0; background: #fff9f4; color: #9a3e0d; font-size: .95rem; line-height: 1.75; }
 .formula-row { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
 .formula-label { flex: none; font-weight: 700; color: var(--deep); min-width: 1.4em; }
-.formula-main { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
-.formula-box { max-width: 100%; border-radius: 6px; padding: 6px 12px; }
-.formula-box-red { border: 2px solid #d93025; background: #fff6f5; padding: 8px 16px; }
-.formula-box-blue { border: 2px solid #1d4ed8; background: #f3f7ff; padding: 8px 16px; }
-.formula-math { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: 2px; }
-.formula-math .katex-display { margin: 0.2em 0; }
+.formula-main { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: safe center; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+.formula-main::-webkit-scrollbar { display: none; }
+.formula-box { width: fit-content; max-width: none; border-radius: 6px; padding: 4px 10px; }
+.formula-box-red { border: 2px solid #d93025; background: #fff6f5; padding: 8px 18px; }
+.formula-box-blue { border: 2px solid #1d4ed8; background: #f3f7ff; padding: 8px 18px; }
+.formula-math { overflow: visible; padding-inline: 6px; }
+.formula-math .katex-display { margin: 0.15em 0; overflow: visible; }
+.txt-red { color: #d93025; }
+.txt-blue { color: #1d4ed8; }
+.txt-orange { color: #c25512; }
+.note-list { margin: 8px 0 10px; padding-left: 1.4em; line-height: 1.8; }
+.note-list li + li { margin-top: 5px; }
 .formula-badge { flex: none; padding: 2px 9px; border-radius: 999px; border: 1px solid #e6a8a3; background: #fdecea; color: #b42318; font-size: .78rem; font-weight: 700; }
 .formula-num { flex: none; margin-left: auto; color: var(--muted); font-size: .92rem; white-space: nowrap; }
 .derivation-block { margin: 10px 0 16px; border: 1px solid var(--line); border-radius: 9px; background: #f7f9f5; padding: 10px 14px; }
