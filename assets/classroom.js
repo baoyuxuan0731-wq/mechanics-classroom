@@ -54,7 +54,7 @@ function renderNotes(lesson) {
   notes.hidden = !lesson?.notes?.length;
   if (notes.hidden) return;
 
-  for (const { heading, paragraphs } of lesson.notes) {
+  for (const { heading, paragraphs, figure } of lesson.notes) {
     const section = document.createElement("section");
     const title = document.createElement("h3");
     title.textContent = heading;
@@ -63,6 +63,20 @@ function renderNotes(lesson) {
       const text = document.createElement("p");
       text.textContent = paragraph;
       section.append(text);
+    }
+    if (figure) {
+      const frame = document.createElement("figure");
+      const image = document.createElement("img");
+      const label = document.createElement("figcaption");
+      frame.className = "lesson-figure";
+      image.src = figure.src;
+      image.alt = figure.alt;
+      image.width = figure.width;
+      image.height = figure.height;
+      image.loading = "lazy";
+      label.textContent = figure.caption;
+      frame.append(image, label);
+      section.append(frame);
     }
     notes.append(section);
   }
