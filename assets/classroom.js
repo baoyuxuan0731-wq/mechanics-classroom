@@ -7,6 +7,7 @@ const poster = byId("poster");
 const screen = byId("screen");
 const caption = byId("caption");
 const playerStatus = byId("player-status");
+const notes = byId("lesson-notes");
 let current;
 
 function lessonFromUrl() {
@@ -39,11 +40,55 @@ function renderCatalog() {
     if (!lesson.video) icon.dataset.pending = "";
     entry.className = "entry";
     title.textContent = lesson.title;
-    detail.textContent = [lesson.topic, lesson.video ? lesson.duration : "待上传"].filter(Boolean).join(" · ");
+    const status = lesson.video ? lesson.duration : (lesson.notes?.length ? "讲义" : "待上传");
+    detail.textContent = [lesson.topic, status].filter(Boolean).join(" · ");
     entry.append(title, detail);
     button.append(icon, entry);
     item.append(button);
     list.append(item);
+  }
+}
+
+function renderNotes(lesson) {
+  notes.replaceChildren();
+  notes.hidden = !lesson?.notes?.length;
+  if (notes.hidden) return;
+
+  for (const { heading, paragraphs } of lesson.notes) {
+    const section = document.createElement("section");
+    const title = document.createElement("h3");
+    title.textContent = heading;
+    section.append(title);
+    for (const paragraph of paragraphs) {
+      const text = document.createElement("p");
+      text.textContent = paragraph;
+      section.append(text);
+    }
+    notes.append(section);
+  }
+
+  if (lesson.question && lesson.answer) {
+    const check = document.createElement("section");
+    const title = document.createElement("h3");
+    const question = document.createElement("p");
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    const answer = document.createElement("p");
+    check.className = "lesson-check";
+    title.textContent = "课堂自测";
+    question.textContent = lesson.question;
+    summary.textContent = "查看答案";
+    answer.textContent = lesson.answer;
+    details.append(summary, answer);
+    check.append(title, question, details);
+    notes.append(check);
+  }
+
+  if (lesson.source) {
+    const source = document.createElement("p");
+    source.className = "lesson-source";
+    source.textContent = lesson.source;
+    notes.append(source);
   }
 }
 
@@ -53,8 +98,9 @@ function showLesson(lesson) {
   byId("lesson-title").textContent = lesson?.title ?? "课程即将上线";
   byId("description").textContent = lesson?.description ?? "课程发布后会显示在目录中。";
   byId("topic").textContent = lesson?.topic ?? "";
-  byId("availability").textContent = lesson?.video ? (lesson.duration ?? "") : (lesson ? "视频待上传" : "");
+  byId("availability").textContent = lesson?.video ? (lesson.duration ?? "") : (lesson && !lesson.notes?.length ? "视频待上传" : "");
   playerStatus.hidden = true;
+  renderNotes(lesson);
 
   player.pause();
   player.removeAttribute("src");

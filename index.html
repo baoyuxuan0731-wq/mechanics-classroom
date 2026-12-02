@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="力学课室，按专题观看力学短视频。">
+  <meta name="description" content="力学课室的连续介质力学课程，提供分节讲义与视频。">
   <meta name="theme-color" content="#f2f3ed">
-  <title>力学课室</title>
-  <link rel="stylesheet" href="./assets/style.css">
-  <script src="./lessons.js" defer></script>
-  <script src="./assets/classroom.js" defer></script>
+  <title>连续介质力学 | 力学课室</title>
+  <link rel="stylesheet" href="./assets/style.css?v=s1-1">
+  <script src="./lessons.js?v=s1-1" defer></script>
+  <script src="./assets/classroom.js?v=s1-1" defer></script>
 </head>
 <body>
   <header class="top"><div class="wrap masthead">
@@ -18,8 +18,7 @@
 
   <main class="wrap">
     <section class="intro" aria-labelledby="page-title">
-      <div><p class="eyebrow">MECHANICS CLASSROOM</p><h1 id="page-title">力学视频课</h1></div>
-      <p class="intro-copy">从位移、应变到材料变形，用短视频拆解力学概念。</p>
+      <div><p class="eyebrow">CONTINUUM MECHANICS</p><h1 id="page-title">连续介质力学</h1></div>
     </section>
 
     <div class="layout">
@@ -34,6 +33,7 @@
           <h2 id="lesson-title"></h2>
           <p id="description"></p>
           <p id="player-status" role="status" hidden></p>
+          <div id="lesson-notes" class="lesson-notes" hidden></div>
         </div>
       </section>
 
