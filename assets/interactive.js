@@ -2293,10 +2293,529 @@
     update();
   }
 
+  // =========================================================================
+  // Widget 5: 2D Deformation Gradient Laboratory (F, F^{-1}, q F Q^T)
+  // =========================================================================
+  function mountDeformGradientLab(container) {
+    const PRESETS = {
+      uniaxial: {
+        label: "单轴拉伸 + 泊松收缩",
+        F: [
+          [1.4, 0.0],
+          [0.0, 0.8],
+        ],
+        phi: 35,
+        tq: 0,
+        tQ: 0,
+        note: "单轴拉伸伴随横向泊松收缩：F 为对角阵（j = 1.40 × 0.80 = 1.120），纵横轴方向仅伸长不偏转，其余斜向微线元既伸长又转向。",
+      },
+      simpleshear: {
+        label: "简单剪切 · 等体积",
+        F: [
+          [1.0, 0.65],
+          [0.0, 1.0],
+        ],
+        phi: 45,
+        tq: 0,
+        tQ: 0,
+        note: "简单剪切中 j = det(F) = 1.000（面积严格守恒），但绝非无变形！拖动 φ 观察：水平方向线元 λ = 1，45° 方向明显拉长，135° 方向缩短。",
+      },
+      purerot: {
+        label: "纯刚体转动",
+        F: [
+          [0.8, -0.6],
+          [0.6, 0.8],
+        ],
+        phi: 35,
+        tq: 0,
+        tQ: 0,
+        note: "纯刚体转动（约 36.9°）：F ∈ SO(2) 不等于 I，但任意角度线元伸长比恒为 λ = 1.000、单位圆映成单位圆——说明 F 混杂了伸长与转动，需下节变形张量 C 剥离转动。",
+      },
+      general: {
+        label: "拉伸+剪切+转动",
+        F: [
+          [1.25, 0.45],
+          [-0.2, 0.95],
+        ],
+        phi: 35,
+        tq: 0,
+        tQ: 0,
+        note: "一般平面变形：单位方格变成面积为 |j| 的一般平行四边形，单位圆映成主伸长方向发生偏转的应变椭圆。",
+      },
+      coords: {
+        label: "两点张量换基 qFQᵀ",
+        F: [
+          [1.3, 0.4],
+          [-0.15, 0.85],
+        ],
+        phi: 35,
+        tq: 30,
+        tQ: -20,
+        note: "同时旋转现时系（θ_q = 30°）与参考系（θ_Q = −20°）：分量矩阵按 F̄ = q F Qᵀ 变化，但微线元几何图景与不变量 det(F̄) = det(F) 严格不变。",
+      },
+    };
+
+    const state = {
+      preset: "uniaxial",
+      F: [
+        [...PRESETS.uniaxial.F[0]],
+        [...PRESETS.uniaxial.F[1]],
+      ],
+      phi: PRESETS.uniaxial.phi,
+      tq: PRESETS.uniaxial.tq,
+      tQ: PRESETS.uniaxial.tQ,
+    };
+
+    function rot2(deg) {
+      const r = deg * DEG;
+      const c = Math.cos(r);
+      const s = Math.sin(r);
+      return [
+        [c, s],
+        [-s, c],
+      ];
+    }
+
+    function mMul(A, B) {
+      return [
+        [A[0][0] * B[0][0] + A[0][1] * B[1][0], A[0][0] * B[0][1] + A[0][1] * B[1][1]],
+        [A[1][0] * B[0][0] + A[1][1] * B[1][0], A[1][0] * B[0][1] + A[1][1] * B[1][1]],
+      ];
+    }
+
+    function mTrans(A) {
+      return [
+        [A[0][0], A[1][0]],
+        [A[0][1], A[1][1]],
+      ];
+    }
+
+    function mVec(A, v) {
+      return [A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]];
+    }
+
+    function computeGrad() {
+      const F = state.F;
+      const j = F[0][0] * F[1][1] - F[0][1] * F[1][0];
+      const invertible = Math.abs(j) > 1e-4;
+      const Finv = invertible
+        ? [
+            [F[1][1] / j, -F[0][1] / j],
+            [-F[1][0] / j, F[0][0] / j],
+          ]
+        : null;
+      const J = Finv ? Finv[0][0] * Finv[1][1] - Finv[0][1] * Finv[1][0] : NaN;
+
+      const q = rot2(state.tq);
+      const Q = rot2(state.tQ);
+      const Fbar = mMul(mMul(q, F), mTrans(Q));
+      const detBar = Fbar[0][0] * Fbar[1][1] - Fbar[0][1] * Fbar[1][0];
+
+      const phiRad = state.phi * DEG;
+      const dX = [Math.cos(phiRad), Math.sin(phiRad)];
+      const dx = mVec(F, dX);
+      const lambda = Math.hypot(dx[0], dx[1]);
+      let dPsi = (Math.atan2(dx[1], dx[0]) - phiRad) / DEG;
+      if (dPsi > 180) dPsi -= 360;
+      if (dPsi < -180) dPsi += 360;
+
+      let invErr = 0;
+      let matErr = 0;
+      if (Finv) {
+        const dXback = mVec(Finv, dx);
+        invErr = Math.hypot(dXback[0] - dX[0], dXback[1] - dX[1]);
+        const prod = mMul(F, Finv);
+        matErr = Math.hypot(prod[0][0] - 1, prod[0][1], prod[1][0], prod[1][1] - 1);
+      }
+
+      return { F, j, J, Finv, invertible, Fbar, detBar, dX, dx, lambda, dPsi, invErr, matErr };
+    }
+
+    // Build DOM
+    const root = document.createElement("div");
+    root.className = "lab-root";
+
+    const toolbar = document.createElement("div");
+    toolbar.className = "lab-toolbar";
+    const presetBtns = {};
+    for (const [key, cfg] of Object.entries(PRESETS)) {
+      const btn = makeButton(cfg.label, () => applyPreset(key));
+      presetBtns[key] = btn;
+      toolbar.append(btn);
+    }
+    const resetBtn = makeButton("重置", () => applyPreset(state.preset));
+    resetBtn.classList.add("lab-btn-ghost");
+    toolbar.append(resetBtn);
+
+    const grid = document.createElement("div");
+    grid.className = "lab-grid";
+
+    // Left panel: dual reference/current deformation canvas
+    const canvasWrap = document.createElement("div");
+    canvasWrap.className = "lab-canvas-wrap";
+    const canvasCap = document.createElement("div");
+    canvasCap.className = "lab-canvas-cap";
+    canvasCap.textContent = "参考构形 B（单位方格与单位圆）→ 现时构形 b（平行四边形与应变椭圆）";
+    const canvas = document.createElement("canvas");
+    canvas.className = "lab-canvas";
+    canvas.style.cursor = "crosshair";
+    const canvasHint = document.createElement("p");
+    canvasHint.className = "lab-hint";
+    canvasHint.textContent = "在左半区点击或拖动可旋转单位微线元 dX（蓝粗箭），右侧同步绘出映射后 dx = F dX（红粗箭）。";
+    canvasWrap.append(canvasCap, canvas, canvasHint);
+
+    // Right panel: sliders + 4 formula cards
+    const ctrlCol = document.createElement("div");
+    ctrlCol.className = "lab-ctrl-col";
+
+    const sliderBox = document.createElement("div");
+    sliderBox.className = "lab-sliders";
+    const sliderTitle = document.createElement("div");
+    sliderTitle.className = "lab-group-title";
+    sliderTitle.textContent = "变形梯度分量 F_kK、微线元角 φ 与换基旋转";
+
+    const sF11 = makeSlider("分量 F₁₁", -1.5, 2.0, 0.05, state.F[0][0], "", (v) => {
+      state.F[0][0] = v;
+      update();
+    });
+    const sF12 = makeSlider("分量 F₁₂", -1.5, 2.0, 0.05, state.F[0][1], "", (v) => {
+      state.F[0][1] = v;
+      update();
+    });
+    const sF21 = makeSlider("分量 F₂₁", -1.5, 2.0, 0.05, state.F[1][0], "", (v) => {
+      state.F[1][0] = v;
+      update();
+    });
+    const sF22 = makeSlider("分量 F₂₂", -1.5, 2.0, 0.05, state.F[1][1], "", (v) => {
+      state.F[1][1] = v;
+      update();
+    });
+    const sPhi = makeSlider("线元角 φ", 0, 360, 1, state.phi, "°", (v) => {
+      state.phi = v;
+      update();
+    });
+    const sTq = makeSlider("现时换基 θ_q", -90, 90, 1, state.tq, "°", (v) => {
+      state.tq = v;
+      update();
+    });
+    const sTQ = makeSlider("参考换基 θ_Q", -90, 90, 1, state.tQ, "°", (v) => {
+      state.tQ = v;
+      update();
+    });
+    sliderBox.append(sliderTitle, sF11.el, sF12.el, sF21.el, sF22.el, sPhi.el, sTq.el, sTQ.el);
+
+    const eqGrid = document.createElement("div");
+    eqGrid.className = "dg-eq-grid";
+
+    function makeCard(cls, headText, badgeText) {
+      const card = document.createElement("div");
+      card.className = `dg-eq-card ${cls}`;
+      const head = document.createElement("div");
+      head.className = "dg-eq-head";
+      const lbl = document.createElement("span");
+      lbl.textContent = headText;
+      head.append(lbl);
+      if (badgeText) {
+        const b = document.createElement("span");
+        b.className = "dg-eq-badge";
+        b.textContent = badgeText;
+        head.append(b);
+      }
+      const val = document.createElement("div");
+      val.className = "dg-eq-val";
+      val.style.whiteSpace = "pre-line";
+      card.append(head, val);
+      eqGrid.append(card);
+      return val;
+    }
+
+    const cardF = makeCard("dg-eq-card-blue", "物质变形梯度 F = Grad x", "");
+    const cardFinv = makeCard("dg-eq-card-red", "空间变形梯度 F⁻¹", "作业");
+    const cardFbar = makeCard("dg-eq-card-blue", "坐标变换 F̄ = q F Qᵀ", "推导");
+    const cardDx = makeCard("dg-eq-card-green", "微线元映射 dx = F dX", "λ · Δψ");
+
+    ctrlCol.append(sliderBox, eqGrid);
+    grid.append(canvasWrap, ctrlCol);
+
+    const eqStrip = document.createElement("div");
+    eqStrip.className = "lab-eq-strip";
+    const proofBar = document.createElement("div");
+    proofBar.className = "lab-proof-bar";
+
+    root.append(toolbar, grid, eqStrip, proofBar);
+    container.replaceChildren(root);
+
+    function drawArrow(ctx, x0, y0, x1, y1, color, width, dashed) {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const headLen = Math.min(10, Math.max(5, len * 0.22));
+      const ang = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width || 2.1;
+      ctx.lineCap = "round";
+      if (dashed) ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1 - (dx / len) * headLen * 0.6, y1 - (dy / len) * headLen * 0.6);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 - headLen * Math.cos(ang - 0.38), y1 - headLen * Math.sin(ang - 0.38));
+      ctx.lineTo(x1 - headLen * Math.cos(ang + 0.38), y1 - headLen * Math.sin(ang + 0.38));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    let leftCenter = null;
+
+    function drawScene() {
+      const { ctx, w, h } = setupHiDPICanvas(canvas, 340);
+      const g = computeGrad();
+
+      const scale = Math.min(w * 0.12, h * 0.23);
+      const lx = w * 0.25;
+      const ly = h * 0.54;
+      const rx = w * 0.74;
+      const ry = h * 0.54;
+      leftCenter = { x: lx, y: ly, midX: w * 0.5 };
+
+      const toL = (x, y) => [lx + x * scale, ly - y * scale];
+      const toR = (x, y) => [rx + x * scale, ry - y * scale];
+
+      // Titles for left & right panels
+      ctx.save();
+      ctx.fillStyle = "#1e3a8a";
+      ctx.font = '700 12px "Microsoft YaHei UI", sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText("参考构形 B（初始微元）", lx, 18);
+      ctx.fillStyle = "#991b1b";
+      ctx.fillText("现时构形 b（F 映射后）", rx, 18);
+      ctx.restore();
+
+      // Middle mapping arrow B -> b
+      drawArrow(ctx, w * 0.45, h * 0.52, w * 0.53, h * 0.52, "#15803d", 2.2, false);
+      drawLabelPill(ctx, w * 0.49, h * 0.52 - 16, "F", "#15803d", "rgba(240,253,244,0.95)");
+
+      // --- Left: Reference B ---
+      ctx.save();
+      ctx.strokeStyle = "#e2e8df";
+      ctx.lineWidth = 1;
+      for (const axis of [
+        [toL(-1.35, 0), toL(1.35, 0)],
+        [toL(0, -1.35), toL(0, 1.35)],
+      ]) {
+        ctx.beginPath();
+        ctx.moveTo(axis[0][0], axis[0][1]);
+        ctx.lineTo(axis[1][0], axis[1][1]);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Reference unit square [0,1]^2
+      ctx.save();
+      const p00 = toL(0, 0), p10 = toL(1, 0), p11 = toL(1, 1), p01 = toL(0, 1);
+      ctx.fillStyle = "rgba(37, 99, 235, 0.10)";
+      ctx.strokeStyle = "rgba(37, 99, 235, 0.55)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(p00[0], p00[1]);
+      ctx.lineTo(p10[0], p10[1]);
+      ctx.lineTo(p11[0], p11[1]);
+      ctx.lineTo(p01[0], p01[1]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Unit circle |dX| = 1
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = "rgba(30, 58, 138, 0.55)";
+      ctx.beginPath();
+      ctx.arc(lx, ly, scale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Optional rotated reference axes Q
+      if (state.tQ !== 0) {
+        const thQ = state.tQ * DEG;
+        drawArrow(ctx, lx, ly, ...toL(1.25 * Math.cos(thQ), 1.25 * Math.sin(thQ)), "#6b7280", 1.3, true);
+        drawArrow(ctx, lx, ly, ...toL(-1.25 * Math.sin(thQ), 1.25 * Math.cos(thQ)), "#6b7280", 1.3, true);
+      }
+
+      // Basis I_1, I_2 and probe dX
+      drawArrow(ctx, lx, ly, ...p10, "#1e40af", 1.8, false);
+      drawArrow(ctx, lx, ly, ...p01, "#1e40af", 1.8, false);
+      const dXEnd = toL(g.dX[0], g.dX[1]);
+      drawArrow(ctx, lx, ly, dXEnd[0], dXEnd[1], "#1d4ed8", 3.0, false);
+      drawLabelPill(ctx, dXEnd[0], dXEnd[1] - 13, "dX", "#1d4ed8", "rgba(239,246,255,0.95)");
+
+      // --- Right: Current b ---
+      ctx.save();
+      ctx.strokeStyle = "#e2e8df";
+      ctx.lineWidth = 1;
+      for (const axis of [
+        [toR(-1.6, 0), toR(1.6, 0)],
+        [toR(0, -1.6), toR(0, 1.6)],
+      ]) {
+        ctx.beginPath();
+        ctx.moveTo(axis[0][0], axis[0][1]);
+        ctx.lineTo(axis[1][0], axis[1][1]);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Deformed parallelogram of [0,1]^2
+      const f1 = [g.F[0][0], g.F[1][0]];
+      const f2 = [g.F[0][1], g.F[1][1]];
+      const q00 = toR(0, 0);
+      const q10 = toR(f1[0], f1[1]);
+      const q11 = toR(f1[0] + f2[0], f1[1] + f2[1]);
+      const q01 = toR(f2[0], f2[1]);
+      ctx.save();
+      ctx.fillStyle = g.j > 0 ? "rgba(220, 38, 38, 0.11)" : "rgba(180, 83, 9, 0.18)";
+      ctx.strokeStyle = g.j > 0 ? "rgba(220, 38, 38, 0.65)" : "#b45309";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(q00[0], q00[1]);
+      ctx.lineTo(q10[0], q10[1]);
+      ctx.lineTo(q11[0], q11[1]);
+      ctx.lineTo(q01[0], q01[1]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Strain ellipse (image of unit circle under F)
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = "rgba(185, 28, 28, 0.65)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        const p = mVec(g.F, [Math.cos(a), Math.sin(a)]);
+        const [px, py] = toR(p[0], p[1]);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      // Optional rotated current axes q
+      if (state.tq !== 0) {
+        const thq = state.tq * DEG;
+        drawArrow(ctx, rx, ry, ...toR(1.35 * Math.cos(thq), 1.35 * Math.sin(thq)), "#6b7280", 1.3, true);
+        drawArrow(ctx, rx, ry, ...toR(-1.35 * Math.sin(thq), 1.35 * Math.cos(thq)), "#6b7280", 1.3, true);
+      }
+
+      // Mapped basis & mapped probe dx
+      drawArrow(ctx, rx, ry, ...q10, "#991b1b", 1.8, false);
+      drawArrow(ctx, rx, ry, ...q01, "#991b1b", 1.8, false);
+      const dxEnd = toR(g.dx[0], g.dx[1]);
+      drawArrow(ctx, rx, ry, dxEnd[0], dxEnd[1], "#dc2626", 3.0, false);
+      drawLabelPill(ctx, dxEnd[0], dxEnd[1] - 13, "dx", "#b91c1c", "rgba(254,242,242,0.95)");
+    }
+
+    function fmtMat(M) {
+      return `[ ${fmtPlain(M[0][0])},  ${fmtPlain(M[0][1])} ;\n  ${fmtPlain(M[1][0])},  ${fmtPlain(M[1][1])} ]`;
+    }
+
+    function update() {
+      for (const [k, btn] of Object.entries(presetBtns)) {
+        btn.classList.toggle("is-active", state.preset === k);
+      }
+      const g = computeGrad();
+
+      cardF.textContent = `${fmtMat(g.F)}\nj = det(F) = ${fmtPlain(g.j)}${g.j <= 0 ? "  ⚠ 非物理(j≤0)" : ""}`;
+      cardFinv.textContent = g.invertible
+        ? `${fmtMat(g.Finv)}\nJ = det(F⁻¹) = ${fmtPlain(g.J)}`
+        : "奇异矩阵（j ≈ 0，不可求逆）";
+      cardFbar.textContent = `${fmtMat(g.Fbar)}\ndet(F̄) = ${fmtPlain(g.detBar)}`;
+      cardDx.textContent =
+        `dX = (${fmtPlain(g.dX[0])}, ${fmtPlain(g.dX[1])})\n` +
+        `dx = (${fmtPlain(g.dx[0])}, ${fmtPlain(g.dx[1])})\n` +
+        `λ = ${g.lambda.toFixed(3)}，Δψ = ${fmtSigned(g.dPsi)}°`;
+
+      eqStrip.replaceChildren();
+      const l1 = document.createElement("div");
+      l1.textContent = g.invertible
+        ? `互逆校验：j·J = ${(g.j * g.J).toFixed(4)}   |   ‖F·F⁻¹ − I‖ = ${g.matErr.toExponential(1)}   |   ‖dX − F⁻¹dx‖ = ${g.invErr.toExponential(1)}`
+        : "奇异警示：det(F) ≈ 0 时微面元/体积被压扁为零，空间变形梯度 F⁻¹ 不存在（违反连续介质不可入性）。";
+      const l2 = document.createElement("div");
+      l2.className = "lab-eq-highlight";
+      l2.textContent =
+        `换基不变量对账：det(F̄) = ${fmtPlain(g.detBar)} = det(F) = ${fmtPlain(g.j)}   （θ_q = ${state.tq}°,  θ_Q = ${state.tQ}°）`;
+      eqStrip.append(l1, l2);
+
+      proofBar.textContent = PRESETS[state.preset].note;
+      drawScene();
+    }
+
+    function applyPreset(key) {
+      const cfg = PRESETS[key];
+      state.preset = key;
+      state.F = [
+        [...cfg.F[0]],
+        [...cfg.F[1]],
+      ];
+      state.phi = cfg.phi;
+      state.tq = cfg.tq;
+      state.tQ = cfg.tQ;
+      sF11.setValue(state.F[0][0]);
+      sF12.setValue(state.F[0][1]);
+      sF21.setValue(state.F[1][0]);
+      sF22.setValue(state.F[1][1]);
+      sPhi.setValue(state.phi);
+      sTq.setValue(state.tq);
+      sTQ.setValue(state.tQ);
+      update();
+    }
+
+    let draggingPhi = false;
+    function updatePhiFromPointer(e) {
+      if (!leftCenter) return;
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      if (px > leftCenter.midX + 10) return;
+      const dx = px - leftCenter.x;
+      const dy = -(py - leftCenter.y);
+      if (Math.hypot(dx, dy) < 6) return;
+      let deg = Math.round(Math.atan2(dy, dx) / DEG);
+      if (deg < 0) deg += 360;
+      state.phi = deg;
+      sPhi.setValue(deg);
+      update();
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      draggingPhi = true;
+      canvas.setPointerCapture(e.pointerId);
+      updatePhiFromPointer(e);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (draggingPhi) updatePhiFromPointer(e);
+    });
+    const endDrag = () => {
+      draggingPhi = false;
+    };
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+
+    const ro = new ResizeObserver(() => drawScene());
+    ro.observe(grid);
+    update();
+  }
+
   window.classroomWidgets = {
     "shifter-3d": mountShifterLab,
     "vector-decomp-3d": mountVectorDecompLab,
     "material-derivative-lab": mountMaterialDerivativeLab,
     "deformation-geom-lab": mountDeformationGeomLab,
+    "deform-gradient-lab": mountDeformGradientLab,
   };
 })();

@@ -1675,6 +1675,261 @@ window.course = {
           answer: String.raw`单点位移 $\mathbf{u}$ 连接参考点与现时点，当参考坐标原点 $O$ 与现时坐标原点 $o$ 相距固定矢量 $\mathbf{d}$ 时，位置矢量差必须补回原点间距 $\mathbf{d}$，否则把「选坐标原点的平移」混成了「物体位移」；而微位移 $\mathrm{d}\mathbf{u} = (\mathbf{u} + \mathrm{d}\mathbf{u}) - \mathbf{u} = \mathrm{d}\mathbf{x} - \mathrm{d}\mathbf{X}$ 刻画同一物质微线元两端点的相对位移差，取微分时常矢量 $\mathbf{d}$ 的导数为零（$\mathrm{d}\mathbf{d}=\mathbf{0}$），因此从 $\mathrm{d}u_k$ 与 $\mathrm{d}U_K$ 中自动消去。由于两套直角坐标系还可能存在夹角 $\theta$，跨基矢分量相加减必须用 $\delta_{kK}$ 先投影到同一组基矢上，仅当两坐标系方向与原点均重合（$\boldsymbol{\delta}=\mathbf{I},\ \mathbf{d}=\mathbf{0}$）时才退化为 $u_k = x_k - X_k$。`,
           source: "依据颜志淼《连续介质力学》课程 3（2026 年 10 月 14 日）第 3 页与新版《课堂》Word 讲义 §2-2-1（第 19–22 页）整理；二维交互实验室与自测为补充。",
         },
+        {
+          id: "s2-2-2",
+          code: "S2-2-2",
+          title: "变形梯度",
+          level: 2,
+          description: String.raw`由运动方程一阶线性展开引入物质变形梯度张量 $\mathbf{F} = \mathrm{Grad}\,\mathbf{x}$ 与微线元映射 $\mathrm{d}\mathbf{x} = \mathbf{F}\,\mathrm{d}\mathbf{X}$，推导 $\mathbf{F}$ 与空间变形梯度 $\mathbf{F}^{-1}$ 的位移梯度表达及 Levi-Civita 代数余子式求逆公式，最后证明两点张量的正交坐标变换律 $\bar{\mathbf{F}} = \mathbf{q}\mathbf{F}\mathbf{Q}^{\mathrm{T}}$。`,
+          video: "",
+          notes: [
+            {
+              heading: "1. 定义、变形量与物质变形梯度张量 F（Word 第 22 页 / PPT 第 4 页）",
+              paragraphs: [
+                String.raw`在图 2-3 中追踪同一物质微线元 $\mathrm{d}\mathbf{X} = \mathbf{X}' - \mathbf{X}$ 在时刻 $t$ 的变形演化：设参考点坐标映射为公式 (2-1) 所示的 Lagrange 运动方程，则邻近点 $\mathbf{X} + \mathrm{d}\mathbf{X}$ 经一阶泰勒展开后决定微线元的线性变换规律。`,
+              ],
+              blocks: [
+                {
+                  type: "legend",
+                  items: [
+                    { color: "blue", text: "蓝框：核心表达式与坐标变换" },
+                    { color: "red", text: "红框：核心定义与作业推导结论" },
+                    { color: "orange", text: "红字 / 橙字：讲义重点提问与符号勘误说明" },
+                  ],
+                },
+                {
+                  type: "figure",
+                  src: "./assets/s2-2-1-body-deformation.png",
+                  width: 1100,
+                  height: 568,
+                  alt: "图 2-3 物体的变形，展示初始微线元 dX 到现时微线元 dx 的线性切映射",
+                  caption: String.raw`图 2-3  物体的变形（Word 讲义第 22 页 / PPT 第 4 页沿用）：物质变形梯度 $\mathbf{F}$ 把微线元 $\mathrm{d}\mathbf{X}$ 线性映成 $\mathrm{d}\mathbf{x}$。`,
+                },
+                { type: "subhead", text: "1. 定义（{r:公式 2-1}）与 2. 变形量" },
+                {
+                  type: "p",
+                  text: String.raw`坐标原点 $O$ 下邻近质点 $\mathbf{X}$ 与 $\mathbf{X}' = \mathbf{X} + \mathrm{d}\mathbf{X}$ 的现时坐标分别为：`,
+                },
+                {
+                  type: "formula",
+                  tex: String.raw`\begin{aligned} x_k &= x_k(X_K, t), \qquad x'_k = x_k + \mathrm{d}x_k = x_k(X_K + \mathrm{d}X_K, t) \\ \mathrm{d}x_k &= x_k(X_K + \mathrm{d}X_K, t) - x_k(X_K, t) = {x_{k,K}}\,\mathrm{d}X_K \end{aligned}`,
+                },
+                { type: "subhead", text: "3. 物质变形梯度张量 F 与 4. 微线元关系" },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{F} = \frac{\partial\mathbf{x}}{\partial\mathbf{X}} = \mathrm{Grad}\,\mathbf{x} = F_{kK}\,\mathbf{i}_k \otimes \mathbf{I}_K`,
+                },
+                {
+                  type: "formula",
+                  box: "red",
+                  tex: String.raw`F_{kK} = x_{k,K} \equiv \frac{\partial x_k}{\partial X_K}`,
+                },
+                {
+                  type: "formula",
+                  box: "red",
+                  tex: String.raw`\mathrm{d}\mathbf{x} = \left(\frac{\partial\mathbf{x}}{\partial\mathbf{X}}\right)\cdot\mathrm{d}\mathbf{X} = \mathbf{F}\,\mathrm{d}\mathbf{X}`,
+                },
+                {
+                  type: "p",
+                  tone: "note",
+                  text: "{o:物体变形前，一小段材料有多长、朝哪个方向；变形后，它变成了多长、朝哪个方向？——这正是两点张量 }$\\mathbf{F}${o: 作为微线元切映射算子的全部几何含义。}",
+                },
+              ],
+            },
+            {
+              heading: "2. 物质变形梯度 F 的位移梯度与代数余子式表达（Word 第 22–24 页 / PPT 第 4–5 页）",
+              paragraphs: [
+                String.raw`利用上节已知微位移关系 $\mathrm{d}u_k = \mathrm{d}x_k - \delta_{kL}\mathrm{d}X_L$，可以把 $F_{kK} = x_{k,K}$ 写成现时位移梯度 $u_{k,K}$、参考位移梯度 $U_{M,K}$，或用空间变形梯度行列式 $J$ 与 Levi-Civita 符号表达：`,
+              ],
+              blocks: [
+                {
+                  type: "formula",
+                  label: "①",
+                  box: "blue",
+                  tex: String.raw`F_{kK} = x_{k,K} = \delta_{kK} + u_{k,K}`,
+                },
+                {
+                  type: "formula",
+                  label: "②",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`F_{kK} = \delta_{kK} + U_{M,K}\delta_{kM}`,
+                },
+                {
+                  type: "p",
+                  tone: "note",
+                  text: "{o:勘误注记：教材局部印刷及 PPT 第 5 页曾将上式末项误印为 }$\\delta_{kK}${o:（导致自由指标 }$K${o: 重复三次），按 PPT 第 4 页修正贴与 Word 第 23 页严格推导，求和指标应为 }$\\delta_{kM}${o:。}",
+                },
+                {
+                  type: "derivation",
+                  title: String.raw`推导 ①②：由 $\mathrm{d}u_k = \mathrm{d}x_k - \delta_{kL}\mathrm{d}X_L$ 推证 $F_{kK}$ 的位移梯度形式（Word 第 23 页）`,
+                  open: true,
+                  steps: [
+                    {
+                      type: "p",
+                      text: String.raw`第一步对 $\mathrm{d}x_k = \mathrm{d}u_k + \delta_{kL}\mathrm{d}X_L$ 两边对 $X_K$ 求偏导（并利用 $\frac{\partial X_L}{\partial X_K} = \delta_{LK}$ 与 $\delta_{kL}\delta_{LK} = \delta_{kK}$）：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} F_{kK} = x_{k,K} &= \frac{\mathrm{d}x_k}{\mathrm{d}X_K} = \frac{\mathrm{d}u_k + \delta_{kL}\mathrm{d}X_L}{\mathrm{d}X_K} \\ &= \frac{\mathrm{d}u_k}{\mathrm{d}X_K} + \delta_{kL}\frac{\mathrm{d}X_L}{\mathrm{d}X_K} = u_{k,K} + \delta_{kL}\delta_{LK} = \delta_{kK} + u_{k,K} \end{aligned}`,
+                    },
+                    {
+                      type: "p",
+                      text: String.raw`第二步将 $u_k = \mathbf{u}\cdot\mathbf{i}_k = (U_M\mathbf{I}_M)\cdot\mathbf{i}_k = U_M\delta_{kM}$ 对 $X_K$ 求偏导（直角系转移张量 $\frac{\partial\delta_{kM}}{\partial X_K} = 0$）：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} u_{k,K} &= \frac{\partial (U_M \delta_{kM})}{\partial X_K} = \frac{\partial U_M}{\partial X_K}\delta_{kM} + U_M \frac{\partial\delta_{kM}}{\partial X_K} = U_{M,K}\delta_{kM} \\ \Rightarrow\ F_{kK} &= x_{k,K} = \delta_{kK} + u_{k,K} = \delta_{kK} + U_{M,K}\delta_{kM} \end{aligned}`,
+                    },
+                  ],
+                },
+                {
+                  type: "formula",
+                  label: "③",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`F_{kK} = \frac{1}{J}\left(X_{K,k}\text{ 的代数余子式}\right) = \frac{1}{2J}e_{klm}e_{KLM}X_{L,l}X_{M,m}`,
+                },
+                {
+                  type: "derivation",
+                  title: String.raw`推导 ③：用伴随矩阵与 Levi-Civita 置换符号证明 $F_{kK} = \frac{1}{2J}e_{klm}e_{KLM}X_{L,l}X_{M,m}$（Word 第 23–24 页）`,
+                  open: true,
+                  steps: [
+                    {
+                      type: "p",
+                      text: String.raw`设逆映射矩阵 $\mathbf{A} = (X_{K,k})$ 的行列式 $J = \det\mathbf{A} = \det(X_{K,k}) \neq 0$（注意此处的 $J = \det\mathbf{F}^{-1}$，而后面记号 $j = \det\mathbf{F} = \det(x_{k,K}) = 1/J$），需证明 $(\mathbf{A}^{-1})_{kK} = \frac{1}{J}C_{Kk} = \frac{1}{2J}e_{klm}e_{KLM}X_{L,l}X_{M,m}$。`,
+                    },
+                    {
+                      type: "p",
+                      text: String.raw`先以代数余子式 $C_{11}$ 为例对照检验：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} C_{11} = (-1)^{1+1}\begin{vmatrix} X_{2,2} & X_{2,3} \\ X_{3,2} & X_{3,3} \end{vmatrix} &= X_{2,2}X_{3,3} - X_{2,3}X_{3,2} \\ e_{1lm}e_{1LM}X_{L,l}X_{M,m} &= 2X_{2,2}X_{3,3} - 2X_{2,3}X_{3,2} = 2C_{11} \\ \Rightarrow\ C_{11} &= \frac{1}{2}e_{1lm}e_{1LM}X_{L,l}X_{M,m} \end{aligned}`,
+                    },
+                    {
+                      type: "p",
+                      text: String.raw`一般地，三维矩阵行列式可用两个 Levi-Civita 符号写成 $J = \frac{1}{6}e_{ABC}e_{abc}X_{A,a}X_{B,b}X_{C,c}$（之所以出现 $\frac{1}{6}$，是因为三阶行列式展开共 $6$ 个排列项，而两组置换符号的独立全缩并会把每一项重复累加 $3! = 6$ 次）。对 $J$ 关于矩阵元 $X_{K,k}$ 求偏导即得代数余子式 $C_{Kk}$：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} C_{Kk} = \frac{\partial J}{\partial X_{K,k}} &= \frac{1}{6}\left(e_{KLM}e_{klm}X_{L,l}X_{M,m} + e_{LKM}e_{lkm}X_{L,l}X_{M,m} + e_{LMK}e_{lmk}X_{L,l}X_{M,m}\right) \\ &= \frac{3}{6}e_{KLM}e_{klm}X_{L,l}X_{M,m} = \frac{1}{2}e_{klm}e_{KLM}X_{L,l}X_{M,m} \end{aligned}`,
+                    },
+                    {
+                      type: "p",
+                      text: String.raw`最后代入伴随矩阵求逆公式 $F_{kK} = (\mathbf{A}^{-1})_{kK} = \frac{C_{Kk}}{J}$，即证得 $\frac{1}{2J}e_{klm}e_{KLM}X_{L,l}X_{M,m}$。`,
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              heading: "3. 空间变形梯度 F⁻¹ 与坐标变换律（Word 第 24–26 页 / PPT 第 5 页）",
+              paragraphs: [
+                String.raw`由逆运动 $\mathbf{X} = \mathbf{X}(\mathbf{x}, t)$ 定义空间变形梯度 $\mathbf{F}^{-1} = \frac{\partial\mathbf{X}}{\partial\mathbf{x}} = \mathrm{grad}\,\mathbf{X}$，它把现时微线元映回初始微线元 $\mathrm{d}\mathbf{X} = \mathbf{F}^{-1}\,\mathrm{d}\mathbf{x}$，并与 $\mathbf{F}$ 构成互逆两点张量：`,
+              ],
+              blocks: [
+                { type: "subhead", text: "5. 空间变形梯度 F⁻¹" },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{F}^{-1} = X_{K,k}\,\mathbf{I}_K \otimes \mathbf{i}_k, \qquad \mathbf{F}\mathbf{F}^{-1} = \mathbf{I}, \qquad x_{k,K}X_{K,l} = \delta_{kl}`,
+                },
+                {
+                  type: "formula",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`F^{-1}_{Kk} = X_{K,k} = \delta_{kK} - u_{m,k}\delta_{mK} = \delta_{kK} - U_{K,k}`,
+                },
+                {
+                  type: "formula",
+                  tex: String.raw`F^{-1}_{Kk} = \frac{1}{j}\left(x_{k,K}\text{ 的代数余子式}\right) = \frac{1}{2j}e_{klm}e_{KLM}x_{l,L}x_{m,M}`,
+                },
+                {
+                  type: "p",
+                  tone: "note",
+                  text: "{o:勘误注记：上式中 }$j = \\det(x_{k,K}) = \\det\\mathbf{F} = 1/J${o:；Word 讲义第 25 页末行将右侧小 }$x_{l,L}x_{m,M}${o: 误排作大写 }$X_{l,L}X_{m,M}${o:，此处已按 PPT 第 5 页及伴随矩阵对偶性（将 }$x\\leftrightarrow X, j\\leftrightarrow J${o: 互换）予以更正。}",
+                },
+                {
+                  type: "derivation",
+                  title: String.raw`推导：由 $\mathbf{x} = \mathbf{X} + \mathbf{u} - \mathbf{d}$ 推证 $F^{-1}_{Kk} = \delta_{kK} - u_{m,k}\delta_{mK} = \delta_{kK} - U_{K,k}$（Word 第 24–25 页）`,
+                  open: true,
+                  steps: [
+                    {
+                      type: "p",
+                      text: String.raw`从 $\mathbf{X} = \mathbf{x} - \mathbf{u} + \mathbf{d}$ 出发，两边点乘初始单位基矢 $\mathbf{I}_K$（注意 $\mathbf{I}_L\cdot\mathbf{I}_K = \delta_{LK}$）：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} X_K = \mathbf{X}\cdot\mathbf{I}_K &= (\mathbf{x} - \mathbf{u} + \mathbf{d})\cdot\mathbf{I}_K \\ &= (x_m\mathbf{i}_m - u_m\mathbf{i}_m + D_L\mathbf{I}_L)\cdot\mathbf{I}_K \\ &= x_m\delta_{mK} - u_m\delta_{mK} + D_K \end{aligned}`,
+                    },
+                    {
+                      type: "p",
+                      text: String.raw`两边对现时坐标 $x_k$ 求偏导（$\frac{\partial x_m}{\partial x_k} = \delta_{mk}$ 且 $\frac{\partial D_K}{\partial x_k} = 0$）：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} F^{-1}_{Kk} = X_{K,k} &= \frac{\partial}{\partial x_k}\left(x_m\delta_{mK} - u_m\delta_{mK} + D_K\right) \\ &= \delta_{mk}\delta_{mK} - u_{m,k}\delta_{mK} = \delta_{kK} - u_{m,k}\delta_{mK} \end{aligned}`,
+                    },
+                    {
+                      type: "p",
+                      text: String.raw`再将位移坐标变换关系 $U_K = \mathbf{u}\cdot\mathbf{I}_K = (u_m\mathbf{i}_m)\cdot\mathbf{I}_K = u_m\delta_{mK}$ 对 $x_k$ 求偏导得 $U_{K,k} = u_{m,k}\delta_{mK}$，代入即得 $\delta_{kK} - U_{K,k}$。`,
+                    },
+                  ],
+                },
+                { type: "subhead", text: "6. 两点张量的坐标变换律" },
+                {
+                  type: "formula",
+                  box: "blue",
+                  badge: "推导",
+                  tex: String.raw`\bar{\mathbf{F}} = \mathbf{q}\mathbf{F}\mathbf{Q}^{\mathrm{T}}`,
+                },
+                {
+                  type: "derivation",
+                  title: String.raw`推导：新旧两套坐标系分别旋转 $\mathbf{q}$ 与 $\mathbf{Q}$ 时的链式变换（Word 第 26 页 / PPT 第 5 页）`,
+                  open: true,
+                  steps: [
+                    {
+                      type: "p",
+                      text: String.raw`设现时空间新旧坐标系由正交矩阵 $\mathbf{q}$ 相连（$\frac{\partial\bar{x}_k}{\partial x_l} = q_{kl}$），初始物质新旧坐标系由正交矩阵 $\mathbf{Q}$ 相连（$\bar{X}_K = Q_{KL}X_L \Rightarrow \frac{\partial X_L}{\partial\bar{X}_K} = Q_{KL} = (\mathbf{Q}^{\mathrm{T}})_{LK}$），对 $\bar{F}_{kK} = \frac{\partial\bar{x}_k}{\partial\bar{X}_K}$ 连续使用链式法则：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \bar{F}_{kK} = \frac{\partial\bar{x}_k}{\partial\bar{X}_K} &= \frac{\partial\bar{x}_k}{\partial x_l}\frac{\partial x_l}{\partial X_L}\frac{\partial X_L}{\partial\bar{X}_K} \\ &= q_{kl}\,F_{lL}\,Q_{KL} = \left(\mathbf{q}\mathbf{F}\mathbf{Q}^{\mathrm{T}}\right)_{kK} \end{aligned}`,
+                    },
+                  ],
+                },
+                {
+                  type: "table",
+                  caption: "表 2-3  物质变形梯度 F 与空间变形梯度 F⁻¹ 核心性质对比",
+                  headers: ["比较项目", "物质变形梯度 F", "空间变形梯度 F⁻¹"],
+                  rows: [
+                    ["并矢基与映射", String.raw`$\mathbf{F} = x_{k,K}\mathbf{i}_k\otimes\mathbf{I}_K$（$\mathrm{d}\mathbf{x} = \mathbf{F}\mathrm{d}\mathbf{X}$）`, String.raw`$\mathbf{F}^{-1} = X_{K,k}\mathbf{I}_K\otimes\mathbf{i}_k$（$\mathrm{d}\mathbf{X} = \mathbf{F}^{-1}\mathrm{d}\mathbf{x}$）`],
+                    ["位移梯度表达", String.raw`$\delta_{kK} + u_{k,K} = \delta_{kK} + U_{M,K}\delta_{kM}$`, String.raw`$\delta_{kK} - u_{m,k}\delta_{mK} = \delta_{kK} - U_{K,k}$`],
+                    ["行列式与置换逆", String.raw`$j = \det\mathbf{F}$，用 $X_{L,l}, J$ 表示 $F_{kK}$`, String.raw`$J = \det\mathbf{F}^{-1} = 1/j$，用 $x_{l,L}, j$ 表示 $F^{-1}_{Kk}$`],
+                    ["两点坐标变换", String.raw`$\bar{\mathbf{F}} = \mathbf{q}\mathbf{F}\mathbf{Q}^{\mathrm{T}}$`, String.raw`$\bar{\mathbf{F}}^{-1} = \mathbf{Q}\mathbf{F}^{-1}\mathbf{q}^{\mathrm{T}}$`],
+                  ],
+                },
+              ],
+            },
+            {
+              heading: "4. 二维变形梯度交互实验室（映射、求逆与换基对账）",
+              paragraphs: [
+                String.raw`在左侧参考构形中拖动单位微线元 $\mathrm{d}\mathbf{X}$（或用右侧滑块调节矩阵元 $F_{kK}$ 与换基角 $\theta_q, \theta_Q$），实时观察单位方格如何变成面积为 $|j|$ 的平行四边形、单位圆如何映成应变椭圆，并核对 $\mathbf{F}\mathbf{F}^{-1} = \mathbf{I}$ 与 $\det(\bar{\mathbf{F}}) = \det(\mathbf{F})$。`,
+              ],
+              blocks: [
+                {
+                  type: "widget",
+                  name: "deform-gradient-lab",
+                  title: "交互实验：变形梯度 F、空间逆矩阵 F⁻¹ 与两点坐标变换 qFQᵀ",
+                  subtitle: String.raw`对比「简单剪切 · 等体积（$j=1$ 仍有拉伸与转动）」「纯刚体转动（$F\neq I$ 但 $\lambda\equiv 1$）」与「两点张量换基 $\mathbf{q}\mathbf{F}\mathbf{Q}^{\mathrm{T}}$」。`,
+                },
+              ],
+            },
+          ],
+          question: String.raw`（1）为什么变形梯度在坐标系同时旋转时的变换律写作 $\bar{\mathbf{F}} = \mathbf{q}\mathbf{F}\mathbf{Q}^{\mathrm{T}}$（两边分别乘不同的正交矩阵），而不是普通二阶张量的 $\mathbf{q}\mathbf{F}\mathbf{q}^{\mathrm{T}}$？（2）若在某变形中雅可比行列式 $j = \det(\mathbf{F}) = 1$（例如简单剪切），能否断定材料完全没有发生变形？`,
+          answer: String.raw`（1）$\mathbf{F} = F_{kK}\mathbf{i}_k\otimes\mathbf{I}_K$ 是连接现时构形基矢 $\mathbf{i}_k$ 与初始参考基矢 $\mathbf{I}_K$ 的「两点张量」：左指标 $k$ 附着于现时坐标系（随正交阵 $\mathbf{q}$ 变换），右指标 $K$ 附着于参考坐标系（随独立正交阵 $\mathbf{Q}$ 变换），因此左乘 $\mathbf{q}$、右乘 $\mathbf{Q}^{\mathrm{T}}$；只有当两套坐标系始终绑定并做同一组转动（$\mathbf{q} = \mathbf{Q}$）时才退化为 $\mathbf{q}\mathbf{F}\mathbf{q}^{\mathrm{T}}$。（2）不能。$j = \det(\mathbf{F}) = 1$ 仅说明变形前后的局部微体积（二维下为微面积）保持不变（等容变形）；以简单剪切 $\mathbf{F} = \begin{pmatrix}1 & \gamma \\ 0 & 1\end{pmatrix}$ 为例，虽然 $j = 1$，但 $45^\circ$ 方向微线元明显被拉长、$135^\circ$ 方向被压缩，微单元体发生了显著畸变（可在交互实验室「简单剪切 · 等体积」预设中直观看到）。`,
+          source: "依据颜志淼《连续介质力学》课程 3（2026 年 10 月 14 日）第 4–5 页与新版《课堂》Word 讲义 §2-2-2（第 22–26 页）整理；Levi-Civita 逆矩阵与坐标变换已由 SymPy 符号验证，二维交互实验室与自测为补充。",
+        },
       ],
     },
   ],
