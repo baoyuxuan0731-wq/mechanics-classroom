@@ -2176,7 +2176,7 @@
         `(θ = ${state.theta}°,  δ·δᵀ = I)`;
 
       eqValUk.textContent =
-        `u₁ = ${fmtPlain(g.uCur[0])}  （${fmtPlain(g.xCur[0])} − (${fmtPlain(g.X[0] * g.delta[0][0] + g.X[1] * g.delta[0][1])}) + ${fmtPlain(g.dCur[0])}）\n` +
+        `u₁ = ${fmtPlain(g.uCur[0])}  （${fmtPlain(g.xCur[0])} − (${fmtPlain(state.X[0] * g.delta[0][0] + state.X[1] * g.delta[0][1])}) + ${fmtPlain(g.dCur[0])}）\n` +
         `u₂ = ${fmtPlain(g.uCur[1])}`;
       eqValUk.style.whiteSpace = "pre-line";
 
@@ -2186,12 +2186,12 @@
       eqValDuk.style.whiteSpace = "pre-line";
 
       eqValUK.textContent =
-        `U₁ = ${fmtPlain(g.URef[0])}  （x_k δ_{k1} − X₁ + D₁）\n` +
+        `U₁ = ${fmtPlain(g.URef[0])}  （${fmtPlain(g.URef[0] + state.X[0] - state.D[0])} − ${fmtPlain(state.X[0])} + ${fmtPlain(state.D[0])}）\n` +
         `U₂ = ${fmtPlain(g.URef[1])}`;
       eqValUK.style.whiteSpace = "pre-line";
 
       eqValDUK.textContent =
-        `dU₁ = ${fmtPlain(g.dURef[0])}  （δ_{k1} dx_k − dX₁）\n` +
+        `dU₁ = ${fmtPlain(g.dURef[0])}  （${fmtPlain(g.dURef[0] + g.dX[0])} − ${fmtPlain(g.dX[0])}）\n` +
         `dU₂ = ${fmtPlain(g.dURef[1])}`;
       eqValDUK.style.whiteSpace = "pre-line";
 
