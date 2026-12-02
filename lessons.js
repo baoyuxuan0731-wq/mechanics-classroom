@@ -915,5 +915,150 @@ window.course = {
         },
       ],
     },
+    {
+      title: "第三章 直角坐标系中的应力 动力学基本方程",
+      lessons: [
+        {
+          id: "s3-1-1",
+          code: "S3-1-1",
+          title: "物质守恒定律",
+          description: String.raw`从物质集合的质量守恒出发，给出 Lagrange 形式的质量守恒表达式，通过体积比 $j$ 的变化率与物质导数推导出 Euler 形式连续性方程 $\dot{\rho} + \rho v_{k,k} = \frac{\partial\rho}{\partial t} + (\rho v_k)_{,k} = 0$，并说明其在固定空间控制体中的积分对应关系。`,
+          video: "",
+          notes: [
+            {
+              heading: "1–3. 质量守恒、物质集合与物质",
+              paragraphs: [
+                "**1. 质量守恒：**在运动和变形过程中，物质集合的物质（质量）保持为常数。",
+                "**2. 物质集合：**由相同质点组成的集合。",
+                "**3. 物质：**",
+              ],
+              blocks: [
+                {
+                  type: "list",
+                  ordered: false,
+                  items: [
+                    String.raw`（1）**集中质量：**$M^i \ (i = 1, 2, \dots, N)$，$N$ 为集中质量的数目。`,
+                    "（2）**分布质量**（原讲义写作「分部质量」）：",
+                  ],
+                },
+                {
+                  type: "formula",
+                  tex: String.raw`\rho = \lim_{\Delta v \to 0} \frac{\Delta m}{\Delta v} = \frac{\mathrm{d}m}{\mathrm{d}v}`,
+                },
+              ],
+            },
+            {
+              heading: "4–5. 物质集合质量不变与 Lagrange 形式",
+              paragraphs: [
+                "**4. 由相同物质组成的物质集合，在任何瞬时其质量保持不变：**",
+              ],
+              blocks: [
+                {
+                  type: "formula",
+                  tex: String.raw`\begin{aligned} \frac{\mathrm{d}}{\mathrm{d}t}\int_v \rho(\mathbf{x}, t)\,\mathrm{d}v &= 0 \\ \xrightarrow{\ \mathrm{d}v = j\,\mathrm{d}V\ }\ \frac{\mathrm{d}}{\mathrm{d}t}\int_V \rho(\mathbf{x}, t)\,j\,\mathrm{d}V &= \int_V \frac{\mathrm{d}}{\mathrm{d}t}\left[\rho(\mathbf{x}, t)\,j\,\mathrm{d}V\right] = 0 \end{aligned}`,
+                },
+                { type: "p", text: "**5. Lagrange 形式：**" },
+                {
+                  type: "formula",
+                  tex: String.raw`\frac{\mathrm{d}}{\mathrm{d}t}(\rho j\,\mathrm{d}V) = 0 \quad \text{或} \quad \frac{\mathrm{d}}{\mathrm{d}t}(\rho\,\mathrm{d}v) = 0`,
+                },
+                {
+                  type: "figure",
+                  src: "./assets/s3-1-1-material-volume.png",
+                  width: 277,
+                  height: 280,
+                  alt: "现时构形中的物质体积 v、边界面 a、微面元 da 及其外法向单位矢量 n",
+                  caption: String.raw`现时构形中的物质体积 $v$、边界面 $a$、微面元 $\mathrm{d}a$ 与外法向单位矢量 $\mathbf{n}$（Word 讲义 §3-1-1 原图）。`,
+                },
+              ],
+            },
+            {
+              heading: "6. Euler 形式（连续性方程）",
+              paragraphs: [
+                "将材料微元的质量守恒改写为空间场量的局部微分方程，得到连续介质力学中最基本的蓝框控制方程之一：",
+              ],
+              blocks: [
+                {
+                  type: "formula",
+                  box: "blue",
+                  tex: String.raw`\dot{\rho} + \rho v_{k,k} = \frac{\partial\rho}{\partial t} + (\rho v_k)_{,k} = 0`,
+                },
+                {
+                  type: "derivation",
+                  title: "推导过程：从 Lagrange 微元质量守恒到 Euler 形式",
+                  open: true,
+                  steps: [
+                    { type: "subhead", text: String.raw`第一步：体积比 $j$ 的变化率（行列式求导公式）` },
+                    {
+                      type: "p",
+                      text: String.raw`参考体积元 $\mathrm{d}V$ 固定。用行列式求导公式，体积比 $j$ 的变化率等于 $j$ 乘以速度梯度的迹；在直角坐标系中，这个迹就是速度散度 $v_{k,k}$：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\dot{j} = \frac{\mathrm{d}j}{\mathrm{d}t} = j\,\mathrm{tr}\!\left(\dot{\mathbf{F}}\mathbf{F}^{-1}\right) = j v_{k,k}`,
+                    },
+                    { type: "subhead", text: String.raw`第二步：对材料微元质量 $\rho j\,\mathrm{d}V$ 求物质导数` },
+                    {
+                      type: "p",
+                      text: String.raw`从 $\rho j\,\mathrm{d}V$ 开始，这就是当前密度乘以当前体积，也就是这个材料微元的质量。跟踪同一个材料微元时，$\mathrm{d}V$ 固定，所以只对 $\rho j$ 用乘积法则，再把 $j$ 的时间变化率换成 $j$ 乘速度散度 $v_{k,k}$ 并提取公因子：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \frac{\mathrm{d}}{\mathrm{d}t}(\rho j\,\mathrm{d}V) &= \dot{\rho}\,j\,\mathrm{d}V + \rho\frac{\mathrm{d}j}{\mathrm{d}t}\,\mathrm{d}V \\ &= \dot{\rho}\,j\,\mathrm{d}V + \rho j v_{k,k}\,\mathrm{d}V \\ &= \left(\dot{\rho} + \rho v_{k,k}\right) j\,\mathrm{d}V = 0 \end{aligned}`,
+                    },
+                    {
+                      type: "p",
+                      text: String.raw`最后等于零，是因为**同一个材料微元的质量守恒**。除去正的当前体积元 $\mathrm{d}v = j\,\mathrm{d}V > 0$ 后，得到连续性方程的第一种形式：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\dot{\rho} + \rho v_{k,k} = 0`,
+                    },
+                    { type: "subhead", text: String.raw`第三步：按链式法则展开密度的物质导数 $\dot{\rho}$` },
+                    {
+                      type: "p",
+                      text: String.raw`跟着材料点走时，时间 $t$ 在变，它的当前位置 $x_k$ 也在变。所以密度的随动变化率有两项：第一项是在**固定空间位置**看到的密度变化，第二项是**材料点移动到密度不同的位置**所带来的变化。当前位置对时间的导数就是速度分量 $v_k$：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \dot{\rho}(\mathbf{x}, t) &= \frac{\mathrm{d}\rho}{\mathrm{d}t} = \frac{\partial\rho}{\partial t} + \frac{\partial\rho}{\partial x_k}\frac{\mathrm{d}x_k}{\mathrm{d}t} \\ &= \frac{\partial\rho}{\partial t} + \frac{\partial\rho}{\partial x_k}v_k \end{aligned}`,
+                    },
+                    { type: "subhead", text: "第四步：代回并合并空间导数项" },
+                    {
+                      type: "p",
+                      text: String.raw`把上一步的 $\dot{\rho}$ 代回 $\dot{\rho} + \rho v_{k,k} = 0$。右边后两项恰好是对乘积 $\rho v_k$ 做空间求导时产生的两项，可以合成一项，得到**欧拉形式质量守恒方程**：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \dot{\rho} + \rho v_{k,k} &= \frac{\partial\rho}{\partial t} + \frac{\partial\rho}{\partial x_k}v_k + \rho v_{k,k} \\ &= \frac{\partial\rho}{\partial t} + (\rho v_k)_{,k} = 0 \end{aligned}`,
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              heading: "7. Euler 形式空间对应关系",
+              paragraphs: [
+                String.raw`把欧拉连续性方程 $\frac{\partial\rho}{\partial t} + (\rho v_k)_{,k} = 0$ 在固定空间体积 $v$ 上积分，并由高斯散度定理将体积分 $\int_v (\rho v_k)_{,k}\,\mathrm{d}v$ 化为边界面 $a$ 上的通量积分 $\int_a \rho \mathbf{v}\cdot\mathbf{n}\,\mathrm{d}a$：`,
+              ],
+              blocks: [
+                {
+                  type: "formula",
+                  tex: String.raw`\underbrace{\int_v \frac{\partial\rho}{\partial t}\,\mathrm{d}v}_{\color{#1d4ed8}{\text{（}v\text{ 中质量变化率）}}} + \underbrace{\int_a \rho\mathbf{v}\cdot\mathbf{n}\,\mathrm{d}a}_{\color{#1d4ed8}{\text{（物质流出 }v\text{ 的质量速率）}}} = 0`,
+                },
+                {
+                  type: "p",
+                  tone: "note",
+                  text: String.raw`物理含义：固定空间控制体 $v$ 内质量随时间的增加率，与通过边界面 $a$ 净流出控制体的质量速率之和为零。特别地，对于不可压缩介质（$\dot{\rho} = 0$），连续性方程简化为速度散度为零：$v_{k,k} = \nabla \cdot \mathbf{v} = 0$。`,
+                },
+              ],
+            },
+          ],
+          question: String.raw`某流体做定常可压缩流动（固定空间点处的密度不随时间变化，即 $\frac{\partial\rho}{\partial t} = 0$），但其密度在空间上不均匀。此时速度散度 $v_{k,k}$ 一定为零吗？`,
+          answer: String.raw`不一定为零。由连续性方程 $\frac{\partial\rho}{\partial t} + \frac{\partial\rho}{\partial x_k}v_k + \rho v_{k,k} = 0$ 可知，当 $\frac{\partial\rho}{\partial t} = 0$ 时仍有 $v_{k,k} = -\frac{1}{\rho}\frac{\partial\rho}{\partial x_k}v_k$；只要质点沿着密度梯度方向运动（对流项不为零），体积微元仍可发生膨胀或压缩。只有当质点自身的密度沿轨迹不变（$\dot{\rho} = 0$，不可压缩条件）时，才有 $v_{k,k} = 0$。`,
+          source: "依据《课堂》Word 讲义第三章 §3-1-1（第 13–14 页与第 82–83 页合并整理）。原图取自 Word 讲义，课堂自测与物理补充为新增。",
+        },
+      ],
+    },
   ],
 };
