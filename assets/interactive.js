@@ -1679,9 +1679,624 @@
     update();
   }
 
+  // =========================================================================
+  // Widget 4: 2D Deformation Geometry Laboratory (Eq. 2-13)
+  // =========================================================================
+  function mountDeformationGeomLab(container) {
+    const DOMAIN = { xMin: -0.55, xMax: 5.15, yMin: -1.15, yMax: 2.55 };
+
+    const PRESETS = {
+      fig23: {
+        label: "经典图 2-3",
+        theta: 25,
+        D: [2.6, 0.35],
+        gamma: 0.65,
+        X: [0.65, 0.7],
+        Xp: [0.95, 1.35],
+        U: [2.85, 0.55],
+        note: "复现图 2-3：初始构形 B（原点 O）与现时构形 b（原点 o）既存在原点偏移 d，又存在坐标轴夹角 θ；蓝框与三组红框严格满足式 (2-13)。",
+      },
+      rigid: {
+        label: "纯刚体平动",
+        theta: 20,
+        D: [2.4, 0.3],
+        gamma: 0.0,
+        X: [0.65, 0.7],
+        Xp: [0.95, 1.35],
+        U: [2.75, 0.45],
+        note: "纯刚体平动：全体质点位移完全相同，虽然 u_k ≠ 0、U_K ≠ 0，但微线元变形量为零（dx = dX，du_k = dU_K = 0，伸长比 λ = 1.000）。",
+      },
+      offset: {
+        label: "移动原点 o 对比",
+        theta: 25,
+        D: [3.4, -0.5],
+        gamma: 0.65,
+        X: [0.65, 0.7],
+        Xp: [0.95, 1.35],
+        U: [3.45, -0.05],
+        note: "移动现时系原点 o 并平动试样：x_k、u_k、U_K 与 D_K 均明显改变，但相对微线元 dx_k 与相对位移微分 du_k、dU_K 严格保持不变（因为 dd = 0）。",
+      },
+      coincident: {
+        label: "两系重合简化",
+        theta: 0,
+        D: [0.0, 0.0],
+        gamma: 0.5,
+        X: [0.65, 0.7],
+        Xp: [0.95, 1.35],
+        U: [2.35, 0.3],
+        note: "两坐标系完全重合（θ = 0°, d = 0）：转移张量 δ_{kK} = I，式 (2-13) 退化为我们最熟悉的直角坐标直接相减 u_k = U_K = x_k − X_k。",
+      },
+    };
+
+    const state = {
+      preset: "fig23",
+      theta: PRESETS.fig23.theta,
+      D: [...PRESETS.fig23.D],
+      gamma: PRESETS.fig23.gamma,
+      X: [...PRESETS.fig23.X],
+      Xp: [...PRESETS.fig23.Xp],
+      U: [...PRESETS.fig23.U],
+      dxOverride: null,
+    };
+
+    function getDelta() {
+      const th = state.theta * DEG;
+      const c = Math.cos(th);
+      const s = Math.sin(th);
+      return [
+        [c, s],
+        [-s, c],
+      ];
+    }
+
+    function mul2(M, v) {
+      return [M[0][0] * v[0] + M[0][1] * v[1], M[1][0] * v[0] + M[1][1] * v[1]];
+    }
+
+    function mul2T(M, v) {
+      return [M[0][0] * v[0] + M[1][0] * v[1], M[0][1] * v[0] + M[1][1] * v[1]];
+    }
+
+    function applyDeformMap(dX) {
+      const g = state.gamma;
+      const F00 = 1 + 0.35 * g;
+      const F01 = 0.55 * g;
+      const F10 = 0.15 * g;
+      const F11 = 1 + 0.25 * g;
+      return [F00 * dX[0] + F01 * dX[1], F10 * dX[0] + F11 * dX[1]];
+    }
+
+    function computeGeometry() {
+      const delta = getDelta();
+      const dX = [state.Xp[0] - state.X[0], state.Xp[1] - state.X[1]];
+      const dxRef = state.dxOverride ? [...state.dxOverride] : applyDeformMap(dX);
+      const Px = [state.X[0] + state.U[0], state.X[1] + state.U[1]];
+      const Pxp = [Px[0] + dxRef[0], Px[1] + dxRef[1]];
+
+      // Global vectors measured from current origin o = D
+      const xRefFromO = [Px[0] - state.D[0], Px[1] - state.D[1]];
+      const xCur = mul2(delta, xRefFromO);
+      const dxCur = mul2(delta, dxRef);
+      const dCur = mul2(delta, state.D);
+
+      // Eq. (2-13) calculated literally via index definitions
+      const XCurPart = mul2(delta, state.X);
+      const uCur = [xCur[0] - XCurPart[0] + dCur[0], xCur[1] - XCurPart[1] + dCur[1]];
+
+      const dXCurPart = mul2(delta, dX);
+      const duCur = [dxCur[0] - dXCurPart[0], dxCur[1] - dXCurPart[1]];
+
+      const xRefFromDelta = mul2T(delta, xCur);
+      const URef = [
+        xRefFromDelta[0] - state.X[0] + state.D[0],
+        xRefFromDelta[1] - state.X[1] + state.D[1],
+      ];
+
+      const dxRefFromDelta = mul2T(delta, dxCur);
+      const dURef = [dxRefFromDelta[0] - dX[0], dxRefFromDelta[1] - dX[1]];
+
+      const duRef = [dxRef[0] - dX[0], dxRef[1] - dX[1]];
+      const lenDX = Math.hypot(dX[0], dX[1]);
+      const lenDx = Math.hypot(dxRef[0], dxRef[1]);
+      const stretch = lenDX > 1e-6 ? lenDx / lenDX : 1;
+      const angDX = Math.atan2(dX[1], dX[0]);
+      const angDx = Math.atan2(dxRef[1], dxRef[0]);
+      let dAng = (angDx - angDX) / DEG;
+      if (dAng > 180) dAng -= 360;
+      if (dAng < -180) dAng += 360;
+
+      return {
+        delta,
+        dX,
+        dxRef,
+        duRef,
+        Px,
+        Pxp,
+        xCur,
+        dxCur,
+        dCur,
+        uCur,
+        duCur,
+        URef,
+        dURef,
+        lenDX,
+        lenDx,
+        stretch,
+        dAng,
+      };
+    }
+
+    // Build DOM
+    const root = document.createElement("div");
+    root.className = "lab-root";
+
+    const toolbar = document.createElement("div");
+    toolbar.className = "lab-toolbar";
+    const presetBtns = {};
+    for (const [key, cfg] of Object.entries(PRESETS)) {
+      const btn = makeButton(cfg.label, () => applyPreset(key));
+      presetBtns[key] = btn;
+      toolbar.append(btn);
+    }
+    const resetBtn = makeButton("重置", () => applyPreset(state.preset));
+    resetBtn.classList.add("lab-btn-ghost");
+    toolbar.append(resetBtn);
+
+    const grid = document.createElement("div");
+    grid.className = "lab-grid";
+
+    // Left panel: 2D dual-body deformation canvas
+    const canvasWrap = document.createElement("div");
+    canvasWrap.className = "lab-canvas-wrap";
+    const canvasCap = document.createElement("div");
+    canvasCap.className = "lab-canvas-cap";
+    canvasCap.textContent = "图 2-3 交互构形：初始构形 B (O) → 现时构形 b (o) 与线元三角形";
+    const canvas = document.createElement("canvas");
+    canvas.className = "lab-canvas";
+    canvas.style.cursor = "grab";
+    const canvasHint = document.createElement("p");
+    canvasHint.className = "lab-hint";
+    canvasHint.textContent = "可直接拖动图上的质点 X、X′、x′ 或现时原点 o；右下角为微线元闭合三角形 dx = dX + du。";
+    canvasWrap.append(canvasCap, canvas, canvasHint);
+
+    // Right panel: sliders + delta matrix + Eq (2-13) 4-box comparison
+    const ctrlCol = document.createElement("div");
+    ctrlCol.className = "lab-ctrl-col";
+
+    const sliderBox = document.createElement("div");
+    sliderBox.className = "lab-sliders";
+    const sliderTitle = document.createElement("div");
+    sliderTitle.className = "lab-group-title";
+    sliderTitle.textContent = "坐标系偏移、系间转角与微元变形调节";
+
+    const sTheta = makeSlider("系间转角 θ", -90, 90, 1, state.theta, "°", (v) => {
+      state.theta = v;
+      update();
+    });
+    const sD1 = makeSlider("原点偏移 D₁", 0, 4.0, 0.05, state.D[0], "", (v) => {
+      state.D[0] = v;
+      update();
+    });
+    const sD2 = makeSlider("原点偏移 D₂", -1.5, 1.5, 0.05, state.D[1], "", (v) => {
+      state.D[1] = v;
+      update();
+    });
+    const sGamma = makeSlider("剪切/拉伸 γ", -0.6, 0.9, 0.02, state.gamma, "", (v) => {
+      state.gamma = v;
+      state.dxOverride = null;
+      update();
+    });
+    sliderBox.append(sliderTitle, sTheta.el, sD1.el, sD2.el, sGamma.el);
+
+    const deltaCard = document.createElement("div");
+    deltaCard.className = "lab-matrix-card";
+    const deltaTitle = document.createElement("div");
+    deltaTitle.className = "lab-matrix-title";
+    deltaTitle.textContent = "两点转移张量矩阵 δ_{kK} = i_k · I_K（2×2 平面正交矩阵）";
+    const deltaVal = document.createElement("div");
+    deltaVal.className = "lab-readout";
+    deltaCard.append(deltaTitle, deltaVal);
+
+    const eqGrid = document.createElement("div");
+    eqGrid.className = "dg-eq-grid";
+
+    function createEqCard(cls, headText, badgeText) {
+      const card = document.createElement("div");
+      card.className = `dg-eq-card ${cls}`;
+      const head = document.createElement("div");
+      head.className = "dg-eq-head";
+      const lbl = document.createElement("span");
+      lbl.textContent = headText;
+      head.append(lbl);
+      if (badgeText) {
+        const b = document.createElement("span");
+        b.className = "dg-eq-badge";
+        b.textContent = badgeText;
+        head.append(b);
+      }
+      const val = document.createElement("div");
+      val.className = "dg-eq-val";
+      card.append(head, val);
+      eqGrid.append(card);
+      return val;
+    }
+
+    const eqValUk = createEqCard("dg-eq-card-blue", "u_k = x_k − X_L δ_{kL} + d_k", "");
+    const eqValDuk = createEqCard("dg-eq-card-red", "du_k = dx_k − δ_{kL} dX_L", "作业 · d 已消");
+    const eqValUK = createEqCard("dg-eq-card-red", "U_K = x_k δ_{kK} − X_K + D_K", "作业");
+    const eqValDUK = createEqCard("dg-eq-card-red", "dU_K = δ_{kK} dx_k − dX_K", "作业 · d 已消");
+
+    ctrlCol.append(sliderBox, deltaCard, eqGrid);
+    grid.append(canvasWrap, ctrlCol);
+
+    const eqStrip = document.createElement("div");
+    eqStrip.className = "lab-eq-strip";
+    const proofBar = document.createElement("div");
+    proofBar.className = "lab-proof-bar";
+
+    root.append(toolbar, grid, eqStrip, proofBar);
+    container.replaceChildren(root);
+
+    function drawVec2D(ctx, x0, y0, x1, y1, color, width, dashed) {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const headLen = Math.min(10, Math.max(5, len * 0.24));
+      const ang = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width || 2.1;
+      ctx.lineCap = "round";
+      if (dashed) ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1 - (dx / len) * headLen * 0.6, y1 - (dy / len) * headLen * 0.6);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 - headLen * Math.cos(ang - 0.38), y1 - headLen * Math.sin(ang - 0.38));
+      ctx.lineTo(x1 - headLen * Math.cos(ang + 0.38), y1 - headLen * Math.sin(ang + 0.38));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function getTransform(w, h) {
+      const pad = 16;
+      const domW = DOMAIN.xMax - DOMAIN.xMin;
+      const domH = DOMAIN.yMax - DOMAIN.yMin;
+      const scale = Math.min((w - pad * 2) / domW, (h - pad * 2) / domH);
+      const x0 = (w - domW * scale) * 0.5;
+      const y0 = (h - domH * scale) * 0.5;
+      return {
+        scale,
+        toPx: (wx, wy) => [x0 + (wx - DOMAIN.xMin) * scale, y0 + (DOMAIN.yMax - wy) * scale],
+        toWorld: (px, py) => [DOMAIN.xMin + (px - x0) / scale, DOMAIN.yMax - (py - y0) / scale],
+      };
+    }
+
+    let lastGeom = null;
+    let lastTf = null;
+
+    function drawBodyBlob(ctx, tf, cx, cy, rx, ry, rotRad, fill, stroke) {
+      ctx.save();
+      ctx.beginPath();
+      const steps = 40;
+      for (let i = 0; i <= steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        const wob = 1 + 0.08 * Math.cos(2 * a - 0.6) + 0.05 * Math.sin(3 * a);
+        const lx = rx * wob * Math.cos(a);
+        const ly = ry * wob * Math.sin(a);
+        const wx = cx + lx * Math.cos(rotRad) - ly * Math.sin(rotRad);
+        const wy = cy + lx * Math.sin(rotRad) + ly * Math.cos(rotRad);
+        const [px, py] = tf.toPx(wx, wy);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPointDot(ctx, px, py, fill, label, ox, oy) {
+      ctx.save();
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(px, py, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      if (label) {
+        drawLabelPill(ctx, px + (ox || 0), py + (oy || 0), label, fill, "rgba(255,255,255,0.92)");
+      }
+    }
+
+    function drawScene() {
+      const { ctx, w, h } = setupHiDPICanvas(canvas, 340);
+      const tf = getTransform(w, h);
+      const g = computeGeometry();
+      lastGeom = g;
+      lastTf = tf;
+
+      // Subtle background grid
+      ctx.save();
+      ctx.strokeStyle = "#eef2ec";
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx <= 5; gx++) {
+        const [px0, py0] = tf.toPx(gx, DOMAIN.yMin);
+        const [px1, py1] = tf.toPx(gx, DOMAIN.yMax);
+        ctx.beginPath();
+        ctx.moveTo(px0, py0);
+        ctx.lineTo(px1, py1);
+        ctx.stroke();
+      }
+      for (let gy = -1; gy <= 2; gy++) {
+        const [px0, py0] = tf.toPx(DOMAIN.xMin, gy);
+        const [px1, py1] = tf.toPx(DOMAIN.xMax, gy);
+        ctx.beginPath();
+        ctx.moveTo(px0, py0);
+        ctx.lineTo(px1, py1);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Reference body B & Current body b outlines
+      const bCx = (state.X[0] + state.Xp[0]) * 0.5;
+      const bCy = (state.X[1] + state.Xp[1]) * 0.5;
+      drawBodyBlob(ctx, tf, bCx, bCy, 0.78, 0.92, -0.18, "rgba(37,99,235,0.06)", "rgba(37,99,235,0.45)");
+      const cCx = (g.Px[0] + g.Pxp[0]) * 0.5;
+      const cCy = (g.Px[1] + g.Pxp[1]) * 0.5;
+      drawBodyBlob(
+        ctx,
+        tf,
+        cCx,
+        cCy,
+        0.85 * (1 + 0.12 * state.gamma),
+        0.96,
+        state.theta * DEG * 0.45,
+        "rgba(220,38,38,0.06)",
+        "rgba(220,38,38,0.45)"
+      );
+
+      // Reference axes O-X_I, X_II
+      const [Ox, Oy] = tf.toPx(0, 0);
+      const [OX1, OY1] = tf.toPx(1.25, 0);
+      const [OX2, OY2] = tf.toPx(0, 1.25);
+      drawVec2D(ctx, Ox, Oy, OX1, OY1, "#1e3a8a", 1.7, false);
+      drawVec2D(ctx, Ox, Oy, OX2, OY2, "#1e3a8a", 1.7, false);
+      drawLabelPill(ctx, OX1 + 10, OY1 + 12, "X₁", "#1e3a8a", "rgba(239,246,255,0.92)");
+      drawLabelPill(ctx, OX2 - 14, OY2 - 4, "X₂", "#1e3a8a", "rgba(239,246,255,0.92)");
+
+      // Current axes o-x_1, x_2 rotated by theta
+      const th = state.theta * DEG;
+      const [ox, oy] = tf.toPx(state.D[0], state.D[1]);
+      const [ox1, oy1] = tf.toPx(state.D[0] + 1.25 * Math.cos(th), state.D[1] + 1.25 * Math.sin(th));
+      const [ox2, oy2] = tf.toPx(state.D[0] - 1.25 * Math.sin(th), state.D[1] + 1.25 * Math.cos(th));
+      drawVec2D(ctx, ox, oy, ox1, oy1, "#7c2d12", 1.7, false);
+      drawVec2D(ctx, ox, oy, ox2, oy2, "#7c2d12", 1.7, false);
+      drawLabelPill(ctx, ox1 + 10, oy1 + 12, "x₁", "#7c2d12", "rgba(255,247,237,0.92)");
+      drawLabelPill(ctx, ox2 - 12, oy2 - 8, "x₂", "#7c2d12", "rgba(255,247,237,0.92)");
+
+      // Origin shift vector d = O -> o
+      drawVec2D(ctx, Ox, Oy, ox, oy, "#64748b", 1.8, true);
+      if (Math.hypot(ox - Ox, oy - Oy) > 20) {
+        drawLabelPill(ctx, (Ox + ox) * 0.5, (Oy + oy) * 0.5 + 13, "d", "#475569", "rgba(248,250,252,0.95)");
+      }
+
+      // Position & line element vectors
+      const [Xx, Xy] = tf.toPx(state.X[0], state.X[1]);
+      const [Xpx, Xpy] = tf.toPx(state.Xp[0], state.Xp[1]);
+      const [xx, xy] = tf.toPx(g.Px[0], g.Px[1]);
+      const [xpx, xpy] = tf.toPx(g.Pxp[0], g.Pxp[1]);
+
+      drawVec2D(ctx, Ox, Oy, Xx, Xy, "#2563eb", 1.9, false);
+      drawVec2D(ctx, Xx, Xy, Xpx, Xpy, "#1d4ed8", 2.8, false);
+      drawLabelPill(ctx, (Xx + Xpx) * 0.5 - 16, (Xy + Xpy) * 0.5, "dX", "#1d4ed8", "rgba(239,246,255,0.95)");
+
+      drawVec2D(ctx, ox, oy, xx, xy, "#dc2626", 1.9, false);
+      drawVec2D(ctx, xx, xy, xpx, xpy, "#b91c1c", 2.8, false);
+      drawLabelPill(ctx, (xx + xpx) * 0.5 + 17, (xy + xpy) * 0.5, "dx", "#b91c1c", "rgba(254,242,242,0.95)");
+
+      // Displacement u and u + du
+      drawVec2D(ctx, Xx, Xy, xx, xy, "#15803d", 2.1, false);
+      drawLabelPill(ctx, (Xx + xx) * 0.5, (Xy + xy) * 0.5 - 11, "u", "#15803d", "rgba(240,253,244,0.95)");
+      drawVec2D(ctx, Xpx, Xpy, xpx, xpy, "#16a34a", 1.7, true);
+      drawLabelPill(ctx, (Xpx + xpx) * 0.5, (Xpy + xpy) * 0.5 - 12, "u+du", "#15803d", "rgba(240,253,244,0.95)");
+
+      // Points O, o, X, X', x, x'
+      drawPointDot(ctx, Ox, Oy, "#1e3a8a", "O", -14, 12);
+      drawPointDot(ctx, ox, oy, "#7c2d12", "o", 12, 13);
+      drawPointDot(ctx, Xx, Xy, "#1d4ed8", "X", -15, 6);
+      drawPointDot(ctx, Xpx, Xpy, "#1d4ed8", "X′", -15, -12);
+      drawPointDot(ctx, xx, xy, "#b91c1c", "x", 15, 10);
+      drawPointDot(ctx, xpx, xpy, "#b91c1c", "x′", 15, -12);
+
+      // Inset box: dx = dX + du vector triangle (proving d cancels)
+      const insW = 136;
+      const insH = 100;
+      const insX = w - insW - 10;
+      const insY = h - insH - 10;
+      ctx.save();
+      ctx.fillStyle = "rgba(255,255,255,0.94)";
+      ctx.strokeStyle = "#c9d6c6";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(insX, insY, insW, insH, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#18291e";
+      ctx.font = "700 10px ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("dx = dX + du（与 d 无关）", insX + 7, insY + 13);
+
+      const pts = [
+        [0, 0],
+        g.dX,
+        g.dxRef,
+      ];
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const [px, py] of pts) {
+        minX = Math.min(minX, px);
+        maxX = Math.max(maxX, px);
+        minY = Math.min(minY, py);
+        maxY = Math.max(maxY, py);
+      }
+      const spanX = Math.max(0.4, maxX - minX);
+      const spanY = Math.max(0.4, maxY - minY);
+      const iScale = Math.min((insW - 26) / spanX, (insH - 34) / spanY);
+      const cx0 = insX + insW * 0.5 - ((minX + maxX) * 0.5) * iScale;
+      const cy0 = insY + 22 + (insH - 28) * 0.5 + ((minY + maxY) * 0.5) * iScale;
+      const pO = [cx0, cy0];
+      const pA = [cx0 + g.dX[0] * iScale, cy0 - g.dX[1] * iScale];
+      const pB = [cx0 + g.dxRef[0] * iScale, cy0 - g.dxRef[1] * iScale];
+      drawVec2D(ctx, pO[0], pO[1], pA[0], pA[1], "#1d4ed8", 2.1, false);
+      drawVec2D(ctx, pA[0], pA[1], pB[0], pB[1], "#15803d", 2.0, false);
+      drawVec2D(ctx, pO[0], pO[1], pB[0], pB[1], "#b91c1c", 2.1, false);
+      ctx.restore();
+    }
+
+    function update() {
+      for (const [k, btn] of Object.entries(presetBtns)) {
+        btn.classList.toggle("is-active", state.preset === k);
+      }
+      const g = computeGeometry();
+
+      deltaVal.textContent =
+        `δ = [ ${fmtPlain(g.delta[0][0])},  ${fmtPlain(g.delta[0][1])} ;  ` +
+        `${fmtPlain(g.delta[1][0])},  ${fmtPlain(g.delta[1][1])} ]   ` +
+        `(θ = ${state.theta}°,  δ·δᵀ = I)`;
+
+      eqValUk.textContent =
+        `u₁ = ${fmtPlain(g.uCur[0])}  （${fmtPlain(g.xCur[0])} − (${fmtPlain(g.X[0] * g.delta[0][0] + g.X[1] * g.delta[0][1])}) + ${fmtPlain(g.dCur[0])}）\n` +
+        `u₂ = ${fmtPlain(g.uCur[1])}`;
+      eqValUk.style.whiteSpace = "pre-line";
+
+      eqValDuk.textContent =
+        `du₁ = ${fmtPlain(g.duCur[0])}  （dx₁ = ${fmtPlain(g.dxCur[0])}，δ₁_L dX_L = ${fmtPlain(g.dxCur[0] - g.duCur[0])}）\n` +
+        `du₂ = ${fmtPlain(g.duCur[1])}`;
+      eqValDuk.style.whiteSpace = "pre-line";
+
+      eqValUK.textContent =
+        `U₁ = ${fmtPlain(g.URef[0])}  （x_k δ_{k1} − X₁ + D₁）\n` +
+        `U₂ = ${fmtPlain(g.URef[1])}`;
+      eqValUK.style.whiteSpace = "pre-line";
+
+      eqValDUK.textContent =
+        `dU₁ = ${fmtPlain(g.dURef[0])}  （δ_{k1} dx_k − dX₁）\n` +
+        `dU₂ = ${fmtPlain(g.dURef[1])}`;
+      eqValDUK.style.whiteSpace = "pre-line";
+
+      const magu = Math.hypot(g.uCur[0], g.uCur[1]);
+      const magU = Math.hypot(g.URef[0], g.URef[1]);
+      const magdu = Math.hypot(g.duCur[0], g.duCur[1]);
+      const magdU = Math.hypot(g.dURef[0], g.dURef[1]);
+
+      eqStrip.replaceChildren();
+      const l1 = document.createElement("div");
+      l1.textContent =
+        `现时坐标 x = (${fmtPlain(g.xCur[0])}, ${fmtPlain(g.xCur[1])})   |   原点偏移 D = (${fmtPlain(state.D[0])}, ${fmtPlain(state.D[1])}) ↔ d = (${fmtPlain(g.dCur[0])}, ${fmtPlain(g.dCur[1])})`;
+      const l2 = document.createElement("div");
+      l2.textContent =
+        `微线元长度：|dX| = ${g.lenDX.toFixed(3)}  →  |dx| = ${g.lenDx.toFixed(3)}   （伸长比 λ = ${g.stretch.toFixed(3)}，线元转角 Δψ = ${fmtSigned(g.dAng)}°）`;
+      const l3 = document.createElement("div");
+      l3.className = "lab-eq-highlight";
+      l3.textContent =
+        `双基底客观性验证：|u| = ${magu.toFixed(3)} = |U| = ${magU.toFixed(3)}   |   |du| = ${magdu.toFixed(3)} = |dU| = ${magdU.toFixed(3)}`;
+      eqStrip.append(l1, l2, l3);
+
+      proofBar.textContent = PRESETS[state.preset].note;
+      drawScene();
+    }
+
+    function applyPreset(key) {
+      const cfg = PRESETS[key];
+      state.preset = key;
+      state.theta = cfg.theta;
+      state.D = [...cfg.D];
+      state.gamma = cfg.gamma;
+      state.X = [...cfg.X];
+      state.Xp = [...cfg.Xp];
+      state.U = [...cfg.U];
+      state.dxOverride = null;
+      sTheta.setValue(state.theta);
+      sD1.setValue(state.D[0]);
+      sD2.setValue(state.D[1]);
+      sGamma.setValue(state.gamma);
+      update();
+    }
+
+    // Drag handles for X, Xp, x', or current origin o
+    let dragTarget = null;
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!lastTf || !lastGeom) return;
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const handles = [
+        ["xp", ...lastTf.toPx(lastGeom.Pxp[0], lastGeom.Pxp[1])],
+        ["Xp", ...lastTf.toPx(state.Xp[0], state.Xp[1])],
+        ["X", ...lastTf.toPx(state.X[0], state.X[1])],
+        ["o", ...lastTf.toPx(state.D[0], state.D[1])],
+      ];
+      let best = null;
+      let bestDist = 20;
+      for (const [id, hx, hy] of handles) {
+        const d = Math.hypot(px - hx, py - hy);
+        if (d < bestDist) {
+          bestDist = d;
+          best = id;
+        }
+      }
+      if (best) {
+        dragTarget = best;
+        canvas.style.cursor = "grabbing";
+        canvas.setPointerCapture(e.pointerId);
+      }
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!dragTarget || !lastTf || !lastGeom) return;
+      const rect = canvas.getBoundingClientRect();
+      const [wx, wy] = lastTf.toWorld(e.clientX - rect.left, e.clientY - rect.top);
+      const cw = clamp(wx, DOMAIN.xMin + 0.2, DOMAIN.xMax - 0.2);
+      const ch = clamp(wy, DOMAIN.yMin + 0.2, DOMAIN.yMax - 0.2);
+      if (dragTarget === "X") {
+        state.X = [cw, ch];
+      } else if (dragTarget === "Xp") {
+        state.Xp = [cw, ch];
+      } else if (dragTarget === "xp") {
+        state.dxOverride = [cw - lastGeom.Px[0], ch - lastGeom.Px[1]];
+      } else if (dragTarget === "o") {
+        state.D = [clamp(cw, 0, 4.0), clamp(ch, -1.5, 1.5)];
+        sD1.setValue(Number(state.D[0].toFixed(2)));
+        sD2.setValue(Number(state.D[1].toFixed(2)));
+      }
+      update();
+    });
+    const stopDrag = () => {
+      dragTarget = null;
+      canvas.style.cursor = "grab";
+    };
+    canvas.addEventListener("pointerup", stopDrag);
+    canvas.addEventListener("pointercancel", stopDrag);
+
+    const ro = new ResizeObserver(() => drawScene());
+    ro.observe(grid);
+    update();
+  }
+
   window.classroomWidgets = {
     "shifter-3d": mountShifterLab,
     "vector-decomp-3d": mountVectorDecompLab,
     "material-derivative-lab": mountMaterialDerivativeLab,
+    "deformation-geom-lab": mountDeformationGeomLab,
   };
 })();

@@ -1406,6 +1406,273 @@ window.course = {
           answer: String.raw`不一定。物质导数 $\frac{\mathrm{D}\varphi}{\mathrm{D}t} = \frac{\partial\varphi}{\partial t} + \mathbf{v}\cdot\nabla\varphi$ 是局部变化率与对流项的代数和。虽然 $\frac{\partial\varphi}{\partial t} > 0$，但若质点速度 $\mathbf{v}$ 指向损伤梯度 $\nabla\varphi$ 减小的方向（夹角大于 $90^\circ$，即离开高损伤核心向低损伤区移动），则对流项 $\mathbf{v}\cdot\nabla\varphi < 0$；当 $|\mathbf{v}\cdot\nabla\varphi| = \frac{\partial\varphi}{\partial t}$ 时 $\frac{\mathrm{D}\varphi}{\mathrm{D}t} = 0$（交互实验室「对流相消零变化」预设），甚至 $|\mathbf{v}\cdot\nabla\varphi| > \frac{\partial\varphi}{\partial t}$ 时可出现 $\frac{\mathrm{D}\varphi}{\mathrm{D}t} < 0$。`,
           source: "依据新版《课堂》Word 讲义 §2-1-2（第 18–19 页）及配套 Manim 动画（MaterialDerivativeScene）整理；二维交互实验室与自测为补充。",
         },
+        {
+          id: "s2-2",
+          code: "S2-2",
+          title: "变形梯度、变形张量和应变张量",
+          level: 1,
+          description: "从物体运动的位置、方向与形状改变出发，厘清纯变形几何刻画的物理核心，并引入连续介质力学的三大描述工具：变形梯度、变形张量与应变张量。",
+          video: "",
+          notes: [
+            {
+              heading: "1. 物体的运动与形状改变（PPT 课程 3 第 2 页 / Word 第 19 页）",
+              paragraphs: [
+                "连续介质运动过程中同时包含刚体平移、刚体转动与材料微元的真实形状改变；将纯变形从整体刚体运动中剥离出来，是本节建立变形梯度与应变张量的出发点。",
+              ],
+              blocks: [
+                {
+                  type: "legend",
+                  items: [
+                    { color: "red", text: "红字 / 红字加粗：PPT 原件核心概念强调" },
+                  ],
+                },
+                {
+                  type: "list",
+                  ordered: false,
+                  items: [
+                    "**物体运动：**{r:位置}，{r:方向}，{rb:形状}改变。",
+                    "**形状变化：**微单元体的畸变，微小线元大小和方向的变化，质点间距离变化。",
+                    "**连续介质力学描述方式：**{rb:变形梯度}，{rb:变形张量}和{rb:应变张量}。",
+                  ],
+                },
+                {
+                  type: "figure",
+                  src: "./assets/s2-2-stretch-dog.gif",
+                  width: 600,
+                  height: 338,
+                  alt: "物体拉伸与变形直观示意动图",
+                  caption: "拉伸变形直观示意（取自 2026-10-14 课程 PPT 第 2 页）。",
+                },
+                {
+                  type: "figure",
+                  src: "./assets/s2-2-1-body-deformation.png",
+                  width: 1100,
+                  height: 568,
+                  alt: "图 2-3 物体的变形，展示初始构形与现时构形的位置矢量、位移矢量及微线元变化",
+                  caption: String.raw`图 2-3  物体的变形（Word 讲义第 19 页 / PPT 第 2 页）：微线元从 $\mathrm{d}\mathbf{X}$ 变为 $\mathrm{d}\mathbf{x}$。`,
+                },
+              ],
+            },
+            {
+              heading: "2. 本节后续知识脉络",
+              paragraphs: [
+                "围绕上述三个描述工具，第二章第 2 节按如下四个子节逐步展开：",
+              ],
+              blocks: [
+                {
+                  type: "list",
+                  ordered: true,
+                  items: [
+                    String.raw`**§2-2-1 变形几何：**建立初始构形微线元 $\mathrm{d}\mathbf{X}$ 与现时构形微线元 $\mathrm{d}\mathbf{x}$ 的闭合关系，并在两套坐标系下推导位移及其微分的张量表达式（式 2-13）。`,
+                    String.raw`**§2-2-2 变形梯度：**定义物质变形梯度 $\mathbf{F} = \frac{\partial\mathbf{x}}{\partial\mathbf{X}}$（$\mathrm{d}\mathbf{x} = \mathbf{F}\,\mathrm{d}\mathbf{X}$）与空间变形梯度 $\mathbf{F}^{-1}$。`,
+                    String.raw`**§2-2-3 变形张量：**利用 $\mathrm{d}l^2$ 与 $\mathrm{d}L^2$ 消去刚体转动，定义右 Cauchy-Green 变形张量 $\mathbf{C} = \mathbf{F}^{\mathrm{T}}\cdot\mathbf{F}$ 与左 Cauchy-Green 变形张量 $\mathbf{B}$。`,
+                    String.raw`**§2-2-4 应变张量：**使无变形时张量严格归零，构造 Green-Lagrange 应变张量 $\mathbf{E}$ 与 Euler-Almansi 应变张量 $\boldsymbol{\varepsilon}$。`,
+                  ],
+                },
+              ],
+            },
+          ],
+          question: "如何从「微小线元」的变化上区分刚体转动与材料真实形状改变？连续介质力学用哪三类核心张量来定量描述它们？",
+          answer: "刚体平动不改变任何微线元 dX 的长度与方向；纯刚体转动改变微线元的空间指向，但严格保持所有微线元长度及夹角不变；只有当微单元体发生畸变、微线元长度或质点间距离发生改变时才产生真实变形。连续介质力学依次用变形梯度（包含伸长与转动）、变形张量（剥离转动保留纯变形度）和应变张量（无变形时为零）定量刻画。",
+          source: "依据颜志淼《连续介质力学》课程 3（2026 年 10 月 14 日）第 2 页与新版《课堂》Word 讲义 §2-2（第 19 页）整理；配图取自 PPT 与 Word 原件。",
+        },
+        {
+          id: "s2-2-1",
+          code: "S2-2-1",
+          title: "变形几何",
+          level: 2,
+          description: String.raw`依据图 2-3 建立初始构形微线元 $\mathrm{d}\mathbf{X}$ 与现时构形微线元 $\mathrm{d}\mathbf{x}$ 的几何闭合方程，借助两套坐标系的转移张量 $\delta_{kK}$ 完整推导位移分量的张量表达式（式 2-13）及其微分消去原点偏移的性质，并配备可拖拽交互实验室。`,
+          video: "",
+          notes: [
+            {
+              heading: "1. 初始构形、现时构形与重要几何关系（Word 第 19 页 / PPT 第 3 页）",
+              paragraphs: [
+                "研究物体内部微单元的变形，必须在初始构形与现时构形中分别选取邻近质点对构成微线元，并用位移矢量及其微分衔接两幅几何图形。",
+              ],
+              blocks: [
+                {
+                  type: "legend",
+                  items: [
+                    { color: "blue", text: "蓝框：核心表达式" },
+                    { color: "red", text: "红框：作业 / 重点推导结论" },
+                    { color: "orange", text: "橙字：讲义批注与符号说明" },
+                  ],
+                },
+                {
+                  type: "figure",
+                  src: "./assets/s2-2-1-body-deformation.png",
+                  width: 1100,
+                  height: 568,
+                  alt: "图 2-3 物体的变形，标出 O, o, X, X', dX, x, x', dx, d, u, u+du",
+                  caption: String.raw`图 2-3  物体的变形（Word 讲义第 19 页 / PPT 第 3 页）。`,
+                },
+                { type: "subhead", text: "1. 初始构形与 2. 现时构形" },
+                {
+                  type: "list",
+                  ordered: true,
+                  items: [
+                    String.raw`**初始构形 $B$：**坐标原点 $O$，邻近质点 $\mathbf{X}$ 和 $\mathbf{X}'$，微线元 $\mathrm{d}\mathbf{X} = \mathbf{X}' - \mathbf{X}$。`,
+                    String.raw`**现时构形 $b$：**坐标原点 $o$，对应质点 $\mathbf{x}$ 和 $\mathbf{x}'$，微线元 $\mathrm{d}\mathbf{x} = \mathbf{x}' - \mathbf{x}$。`,
+                  ],
+                },
+                { type: "subhead", text: "3. 重要几何关系（u 为位移，d 为原点间固定偏移矢量）" },
+                {
+                  type: "formula",
+                  tex: String.raw`\begin{aligned} \mathbf{x} &= \mathbf{X} + \mathbf{u} - \mathbf{d} \\ \mathrm{d}\mathbf{x} &= \mathrm{d}\mathbf{X} + \mathrm{d}\mathbf{u} \end{aligned}`,
+                },
+                {
+                  type: "p",
+                  tone: "note",
+                  text: "{o:由于 }$\\mathbf{d}${o: 是固定矢量，不随位置或时间变化，因此：}$\\mathrm{d}\\mathbf{d} = \\mathbf{0}${o:。这里的粗体矢量 }$\\mathbf{d}${o: 表示两个坐标原点 }$O${o: 和 }$o${o: 之间的固定位置偏移量，它不是岩石内部物质点的位移，因此在当前坐标设置下不随时间变化。}",
+                },
+              ],
+            },
+            {
+              heading: "2. 位移 u 的张量表示方式（式 (2-13) 四式完整推导，Word 第 21–22 页）",
+              paragraphs: [
+                String.raw`已知矢量关系 $\mathbf{x} = \mathbf{X} + \mathbf{u} - \mathbf{d}$ 与 $\mathrm{d}\mathbf{x} = \mathrm{d}\mathbf{X} + \mathrm{d}\mathbf{u}$，利用上节两点转移张量 $\delta_{kK} = \mathbf{i}_k \cdot \mathbf{I}_K$ 分别向现时基矢 $\mathbf{i}_k$ 和初始基矢 $\mathbf{I}_K$ 投影，可得四组分量关系：`,
+              ],
+              blocks: [
+                {
+                  type: "formula",
+                  label: "①",
+                  box: "blue",
+                  tex: String.raw`u_k = \mathbf{u} \cdot \mathbf{i}_k = x_k - X_L \delta_{kL} + d_k`,
+                  num: "(2-13a)",
+                },
+                {
+                  type: "derivation",
+                  title: String.raw`推导 ①：向现时基矢 $\mathbf{i}_k$ 投影得到 $u_k$（Word 第 21 页）`,
+                  open: true,
+                  steps: [
+                    {
+                      type: "p",
+                      text: String.raw`对已知矢量式 $\mathbf{x} = \mathbf{X} + \mathbf{u} - \mathbf{d}$ 两边点乘现时基矢 $\mathbf{i}_k$（利用哑指标 $K$ 可改写为 $L$）：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} x_k = \mathbf{x}\cdot\mathbf{i}_k &= (\mathbf{X} + \mathbf{u} - \mathbf{d})\cdot\mathbf{i}_k \\ &= \mathbf{X}\cdot\mathbf{i}_k + \mathbf{u}\cdot\mathbf{i}_k - \mathbf{d}\cdot\mathbf{i}_k \\ &= X_K (\mathbf{I}_K \cdot \mathbf{i}_k) + u_m (\mathbf{i}_m \cdot \mathbf{i}_k) - d_p (\mathbf{i}_p \cdot \mathbf{i}_k) \\ &= X_K \delta_{kK} + u_m \delta_{mk} - d_p \delta_{pk} \\ &= X_K \delta_{kK} + u_k - d_k \\ \Rightarrow\ u_k &= x_k - X_K \delta_{kK} + d_k = x_k - X_L \delta_{kL} + d_k \end{aligned}`,
+                    },
+                  ],
+                },
+                {
+                  type: "formula",
+                  label: "②",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`\mathrm{d}u_k = \mathrm{d}x_k - \delta_{kL}\mathrm{d}X_L`,
+                  num: "(2-13b)",
+                },
+                {
+                  type: "derivation",
+                  title: String.raw`推导 ②：对 $u_k$ 取微分消去常原点偏移 $d_k$（Word 第 21 页）`,
+                  open: true,
+                  steps: [
+                    {
+                      type: "p",
+                      text: String.raw`因参考系与现时系坐标轴方向在求空间微分时保持常夹角（$\mathrm{d}\delta_{kK} = 0$），且固定原点偏移满足 $\mathrm{d}d_k = 0$：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \mathrm{d}u_k &= \mathrm{d}\left(x_k - X_K \delta_{kK} + d_k\right) \\ &= \mathrm{d}x_k - \delta_{kK}\mathrm{d}X_K + \mathrm{d}d_k \\ &= \mathrm{d}x_k - \delta_{kL}\mathrm{d}X_L \end{aligned}`,
+                    },
+                  ],
+                },
+                {
+                  type: "formula",
+                  label: "③",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`U_K = \mathbf{u}\cdot\mathbf{I}_K = x_k \delta_{kK} - X_K + D_K`,
+                  num: "(2-13c)",
+                },
+                {
+                  type: "list",
+                  ordered: false,
+                  items: [
+                    "**$\\mathbf{u}$：**{o:完整的位移矢量。}",
+                    "**$\\mathbf{I}_K$：**{o:初始构形中第 $K$ 个方向的单位基矢。}",
+                    "**$U_K$：**{o:位移矢量在第 $K$ 个方向上的分量（即 }$U_K = \\mathbf{u}\\cdot\\mathbf{I}_K${o:）。}",
+                  ],
+                },
+                {
+                  type: "derivation",
+                  title: String.raw`推导 ③：向初始基矢 $\mathbf{I}_K$ 投影得到 $U_K$（Word 第 21 页）`,
+                  open: true,
+                  steps: [
+                    {
+                      type: "p",
+                      text: String.raw`将位置闭环 $\mathbf{u} = \mathbf{x} - \mathbf{X} + \mathbf{d}$ 直接与参考基矢 $\mathbf{I}_K$ 点乘，并把 $\mathbf{x}, \mathbf{X}, \mathbf{d}$ 各自展开在自身坐标系基矢上：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} U_K = \mathbf{u}\cdot\mathbf{I}_K &= (\mathbf{x} - \mathbf{X} + \mathbf{d})\cdot\mathbf{I}_K \\ &= \left(x_k \mathbf{i}_k - X_L \mathbf{I}_L + D_L \mathbf{I}_L\right)\cdot\mathbf{I}_K \\ &= x_k(\mathbf{i}_k\cdot\mathbf{I}_K) - X_L(\mathbf{I}_L\cdot\mathbf{I}_K) + D_L(\mathbf{I}_L\cdot\mathbf{I}_K) \\ &= x_k \delta_{kK} - X_L \delta_{LK} + D_L \delta_{LK} \\ &= x_k \delta_{kK} - X_K + D_K \end{aligned}`,
+                    },
+                  ],
+                },
+                {
+                  type: "formula",
+                  label: "④",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`\mathrm{d}U_K = \delta_{kK}\mathrm{d}x_k - \mathrm{d}X_K`,
+                  num: "(2-13d)",
+                },
+                {
+                  type: "derivation",
+                  title: String.raw`推导 ④：由 $x_k\delta_{kK}$ 与微分导出 $\mathrm{d}U_K$（Word 第 22 页）`,
+                  open: true,
+                  steps: [
+                    {
+                      type: "p",
+                      text: String.raw`讲义第 22 页从 $x_k\delta_{kK} = \mathbf{x}\cdot\mathbf{I}_K$ 出发另证 $U_K$ 并紧接着取全微分（因 $\mathrm{d}D_K = 0$）：`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} x_k \delta_{kK} &= \mathbf{x}\cdot\mathbf{I}_K = (\mathbf{X} + \mathbf{u} - \mathbf{d})\cdot\mathbf{I}_K \\ &= X_L \mathbf{I}_L\cdot\mathbf{I}_K + U_M \mathbf{I}_M\cdot\mathbf{I}_K - D_P \mathbf{I}_P\cdot\mathbf{I}_K \\ &= X_L \delta_{LK} + U_M \delta_{MK} - D_P \delta_{PK} = X_K + U_K - D_K \\ \Rightarrow\ U_K &= x_k \delta_{kK} - X_K + D_K \\ \Rightarrow\ \mathrm{d}U_K &= \delta_{kK}\mathrm{d}x_k - \mathrm{d}X_K \end{aligned}`,
+                    },
+                  ],
+                },
+                {
+                  type: "table",
+                  caption: "表 2-2  位移及其微分的双坐标系张量表示对照（式 2-13 汇总）",
+                  headers: ["分量所在基", "位移分量表达式", "微位移差分表达式", "原点偏移影响"],
+                  rows: [
+                    [
+                      String.raw`现时基 $\mathbf{i}_k$`,
+                      String.raw`$u_k = x_k - X_L \delta_{kL} + d_k$`,
+                      String.raw`$\mathrm{d}u_k = \mathrm{d}x_k - \delta_{kL}\mathrm{d}X_L$`,
+                      String.raw`$d_k = \mathbf{d}\cdot\mathbf{i}_k$；微分时 $\mathrm{d}d_k = 0$ 消去`,
+                    ],
+                    [
+                      String.raw`参考基 $\mathbf{I}_K$`,
+                      String.raw`$U_K = x_k \delta_{kK} - X_K + D_K$`,
+                      String.raw`$\mathrm{d}U_K = \delta_{kK}\mathrm{d}x_k - \mathrm{d}X_K$`,
+                      String.raw`$D_K = \mathbf{d}\cdot\mathbf{I}_K$；微分时 $\mathrm{d}D_K = 0$ 消去`,
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              heading: "3. 二维变形几何交互实验室（实时验证式 2-13）",
+              paragraphs: [
+                String.raw`拖动图中质点 $X$、$X'$、$x'$ 或现时原点 $o$，或切换下方 4 组实验预设，实时观察蓝框 $u_k$ 与红框 $\mathrm{d}u_k, U_K, \mathrm{d}U_K$ 如何在任意坐标旋转 $\theta$ 与原点平移 $\mathbf{d}$ 下保持矢量等价与模长客观性。`,
+              ],
+              blocks: [
+                {
+                  type: "widget",
+                  name: "deformation-geom-lab",
+                  title: "交互实验：图 2-3 构形几何与式 (2-13) 四式实时对账",
+                  subtitle: String.raw`切换「纯刚体平动」「移动原点 o 对比」「两系重合简化」，亲眼验证为什么 $\mathbf{d}$ 保留在 $u_k, U_K$ 中却从 $\mathrm{d}u_k, \mathrm{d}U_K$ 里彻底消失。`,
+                },
+              ],
+            },
+          ],
+          question: String.raw`在一般大变形问题中，为什么在表示单点位移分量 $u_k$ 和 $U_K$ 时必须保留坐标原点偏移量 $d_k$（或 $D_K$）以及两点转移张量 $\delta_{kK}$，而在微位移表达式 $\mathrm{d}u_k$ 与 $\mathrm{d}U_K$ 中原点偏移量却彻底消失了？`,
+          answer: String.raw`单点位移 $\mathbf{u}$ 连接参考点与现时点，当参考坐标原点 $O$ 与现时坐标原点 $o$ 相距固定矢量 $\mathbf{d}$ 时，位置矢量差必须补回原点间距 $\mathbf{d}$，否则把「选坐标原点的平移」混成了「物体位移」；而微位移 $\mathrm{d}\mathbf{u} = (\mathbf{u} + \mathrm{d}\mathbf{u}) - \mathbf{u} = \mathrm{d}\mathbf{x} - \mathrm{d}\mathbf{X}$ 刻画同一物质微线元两端点的相对位移差，取微分时常矢量 $\mathbf{d}$ 的导数为零（$\mathrm{d}\mathbf{d}=\mathbf{0}$），因此从 $\mathrm{d}u_k$ 与 $\mathrm{d}U_K$ 中自动消去。由于两套直角坐标系还可能存在夹角 $\theta$，跨基矢分量相加减必须用 $\delta_{kK}$ 先投影到同一组基矢上，仅当两坐标系方向与原点均重合（$\boldsymbol{\delta}=\mathbf{I},\ \mathbf{d}=\mathbf{0}$）时才退化为 $u_k = x_k - X_k$。`,
+          source: "依据颜志淼《连续介质力学》课程 3（2026 年 10 月 14 日）第 3 页与新版《课堂》Word 讲义 §2-2-1（第 19–22 页）整理；二维交互实验室与自测为补充。",
+        },
       ],
     },
   ],

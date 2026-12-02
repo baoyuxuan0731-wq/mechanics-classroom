@@ -154,6 +154,13 @@ h1 { font-size: clamp(2.6rem, 5.4vw, 4.6rem); font-weight: 800; line-height: 1.1
 .md-bar-fill { position: absolute; top: 1px; bottom: 1px; border-radius: 999px; transition: left .08s, width .08s, background-color .12s; }
 .md-bar-val { text-align: right; font: 700 .8rem ui-monospace, monospace; color: var(--deep); }
 .md-chart-canvas { width: 100%; height: 150px; display: block; border-radius: 6px; background: #fbfcf9; border: 1px solid #e2ebe0; }
+.dg-eq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dg-eq-card { padding: 8px 10px; border-radius: 8px; background: white; border: 1.5px solid var(--line); display: grid; gap: 3px; min-width: 0; }
+.dg-eq-card-blue { border-color: #1d4ed8; background: #f3f7ff; }
+.dg-eq-card-red { border-color: #d93025; background: #fff6f5; }
+.dg-eq-head { font: 700 .78rem/1.35 ui-monospace, monospace; color: var(--deep); display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dg-eq-badge { padding: 1px 6px; border-radius: 999px; font-size: .7rem; font-weight: 700; background: #fdecea; color: #b42318; border: 1px solid #e6a8a3; }
+.dg-eq-val { font: 650 .8rem/1.45 ui-monospace, monospace; color: #1f2937; overflow-wrap: anywhere; }
 .widget-static-ref { margin-top: 12px; border-top: 1px dashed #c8d4c5; padding-top: 10px; }
 .widget-static-ref summary { width: fit-content; cursor: pointer; font-size: .87rem; font-weight: 650; color: var(--green); }
 .widget-static-body { margin-top: 10px; display: grid; gap: 10px; }
@@ -193,7 +200,7 @@ h1 { font-size: clamp(2.6rem, 5.4vw, 4.6rem); font-weight: 800; line-height: 1.1
   .catalog { position: static; max-height: none; }
 }
 @media (max-width: 760px) {
-  .lab-grid, .lab-dual-canvas, .lab-ctrl-split, .lab-heatmap-grid { grid-template-columns: minmax(0, 1fr); }
+  .lab-grid, .lab-dual-canvas, .lab-ctrl-split, .lab-heatmap-grid, .dg-eq-grid { grid-template-columns: minmax(0, 1fr); }
   .lab-btn-ghost { margin-left: 0; }
 }
 @media (max-width: 550px) {
