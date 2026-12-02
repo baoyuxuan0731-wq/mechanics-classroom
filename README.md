@@ -11,18 +11,18 @@
 ## 上传或新增课程
 
 1. 短视频可上传到仓库的 `videos/` 目录。建议使用 MP4（H.264 视频和 AAC 音频）。
-2. 编辑 `lessons.js`。给现有课程补片源时，填入其 `video` 字段。新增课程时，复制一个条目并使用唯一的 `id`。
+2. 编辑 `lessons.js`。给现有课节补片源时，填入其 `video` 字段。新增课节时，把条目加入对应章的 `lessons` 列表并使用唯一的 `id`。新增章时，在 `chapters` 中添加一项，设置章标题 `title` 和课节列表 `lessons`。
 3. 将更新提交到 Pages 发布分支。部署完成后，打开线上课页试播并确认进度条可以拖动。
 
 ```js
 {
-  id: "strain-and-rotation",
-  title: "小应变与微小转动",
-  topic: "连续介质力学 · 小变形",
-  description: "从位移梯度理解小应变与微小转动。",
+  id: "s1-4",
+  code: "S1-4",
+  title: "矢量与张量代数",
+  description: "从直角坐标系出发理解矢量和张量的基本运算。",
   duration: "3:20",
   poster: "",
-  video: "./videos/strain-and-rotation.mp4",
+  video: "./videos/s1-4.mp4",
 },
 ```
 

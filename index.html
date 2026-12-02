@@ -6,9 +6,9 @@
   <meta name="description" content="力学课室的连续介质力学课程，提供分节讲义与视频。">
   <meta name="theme-color" content="#f2f3ed">
   <title>连续介质力学 | 力学课室</title>
-  <link rel="stylesheet" href="./assets/style.css?v=s1-2">
-  <script src="./lessons.js?v=s1-2" defer></script>
-  <script src="./assets/classroom.js?v=s1-2" defer></script>
+  <link rel="stylesheet" href="./assets/style.css?v=catalog">
+  <script src="./lessons.js?v=catalog" defer></script>
+  <script src="./assets/classroom.js?v=catalog" defer></script>
 </head>
 <body>
   <header class="top"><div class="wrap masthead">
@@ -22,6 +22,18 @@
     </section>
 
     <div class="layout">
+      <nav class="catalog" id="catalog" aria-labelledby="catalog-title">
+        <div class="catalog-head">
+          <div class="catalog-heading"><h2 id="catalog-title">课程目录</h2><span id="count"></span></div>
+          <label class="search">
+            <span class="sr-only">搜索课程</span><span class="lens" aria-hidden="true"></span>
+            <input id="query" type="search" placeholder="搜索章节">
+          </label>
+        </div>
+        <div id="lessons" class="catalog-tree"></div>
+        <p id="empty" class="empty" role="status" hidden>没有找到匹配的课程。</p>
+      </nav>
+
       <section class="lesson" aria-labelledby="lesson-title">
         <figure class="screen" id="screen" hidden>
           <img id="poster" alt="" hidden>
@@ -30,24 +42,12 @@
         </figure>
         <div class="lesson-copy">
           <div class="meta"><span id="topic"></span><span id="availability"></span></div>
-          <h2 id="lesson-title"></h2>
+          <h2 id="lesson-title" tabindex="-1"></h2>
           <p id="description"></p>
           <p id="player-status" role="status" hidden></p>
           <div id="lesson-notes" class="lesson-notes" hidden></div>
         </div>
       </section>
-
-      <aside class="catalog" id="catalog" aria-labelledby="catalog-title">
-        <div class="catalog-head">
-          <div class="catalog-heading"><h2 id="catalog-title">课程目录</h2><span id="count"></span></div>
-          <label class="search">
-            <span class="sr-only">搜索课程</span><span class="lens" aria-hidden="true"></span>
-            <input id="query" type="search" placeholder="搜索课程或专题">
-          </label>
-        </div>
-        <ul id="lessons" class="lesson-list" aria-label="课节"></ul>
-        <p id="empty" class="empty" role="status" hidden>没有找到匹配的课程。</p>
-      </aside>
     </div>
     <noscript><p>请启用 JavaScript 以浏览课程目录。</p></noscript>
   </main>
