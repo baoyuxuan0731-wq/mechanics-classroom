@@ -131,9 +131,8 @@ h1 { font-size: clamp(2.6rem, 5.4vw, 4.6rem); font-weight: 800; line-height: 1.1
 .lab-slider-row input[type="range"] { width: 100%; accent-color: var(--green); cursor: pointer; }
 .lab-slider-val { text-align: right; font: 650 .84rem/1 ui-monospace, monospace; color: var(--green); }
 .lab-mode-bar { display: flex; flex-wrap: wrap; gap: 6px; }
-.lab-heatmap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.lab-heatmap-grid.is-single { grid-template-columns: minmax(0, 1fr); }
-.lab-matrix-card { border: 1px solid var(--line); border-radius: 9px; background: white; padding: 8px; min-width: 0; }
+.lab-heatmap-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.lab-matrix-card { border: 1px solid var(--line); border-radius: 9px; background: white; padding: 8px 10px; min-width: 0; }
 .lab-matrix-title { font-size: .8rem; font-weight: 700; color: var(--deep); text-align: center; margin-bottom: 6px; }
 .lab-matrix { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
 .lab-matrix th { font-size: .76rem; color: var(--muted); font-weight: 700; text-align: center; padding: 2px 0; }

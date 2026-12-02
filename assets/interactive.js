@@ -849,16 +849,16 @@
     function drawBasisScene(canvas, basisVecs, basisLabels, coeffs, compPrefix, mainLabel) {
       const { ctx, w, h } = setupHiDPICanvas(canvas, 310);
       const vecLen = norm(state.U);
-      const maxSpan = Math.max(1.3, vecLen * 0.95);
-      const scale = Math.min(w, h) * (0.38 / maxSpan);
-      drawUnitGrid(ctx, state.cam, w, h, scale, maxSpan * 0.92);
+      const maxSpan = Math.max(1.25, vecLen * 0.92);
+      const scale = Math.min(w, h) * (0.44 / maxSpan);
+      drawUnitGrid(ctx, state.cam, w, h, scale, maxSpan * 0.9);
 
       // Faint unit coordinate axes
       for (let i = 0; i < 3; i++) {
-        const axisTip = scaleVec(basisVecs[i], maxSpan * 0.88);
+        const axisTip = scaleVec(basisVecs[i], maxSpan * 0.86);
         drawArrow3D(ctx, state.cam, w, h, scale, [0, 0, 0], axisTip, "rgba(100,116,139,0.45)", 1.4, false);
-        const lp = projectPoint(scaleVec(basisVecs[i], maxSpan * 0.97), state.cam, w, h, scale);
-        drawLabelPill(ctx, lp.x, lp.y, basisLabels[i], "#475569", "rgba(255,255,255,0.82)");
+        const lp = projectPoint(scaleVec(basisVecs[i], maxSpan * 0.96), state.cam, w, h, scale);
+        drawLabelPill(ctx, lp.x, lp.y, basisLabels[i], "#475569", "rgba(255,255,255,0.85)");
       }
 
       // Tip-to-tail component arrows
@@ -868,24 +868,29 @@
         if (Math.abs(c) < 0.02) continue;
         const stepVec = scaleVec(basisVecs[i], c);
         const next = addVec(cursor, stepVec);
-        drawArrow3D(ctx, state.cam, w, h, scale, cursor, next, COMP_COLORS[i], 2.5, false);
-        const mid = scaleVec(addVec(cursor, next), 0.5);
-        const mp = projectPoint(mid, state.cam, w, h, scale);
+        const seg = drawArrow3D(ctx, state.cam, w, h, scale, cursor, next, COMP_COLORS[i], 2.5, false);
+        const sdx = seg.b.x - seg.a.x;
+        const sdy = seg.b.y - seg.a.y;
+        const slen = Math.hypot(sdx, sdy) || 1;
+        const nx = -sdy / slen;
+        const ny = sdx / slen;
+        const mx = (seg.a.x + seg.b.x) * 0.5 + nx * 14;
+        const my = (seg.a.y + seg.b.y) * 0.5 + ny * 14;
         drawLabelPill(
           ctx,
-          mp.x,
-          mp.y - 10,
+          mx,
+          my,
           `${fmtPlain(c)}${basisLabels[i]}`,
           COMP_COLORS[i],
-          "rgba(255,255,255,0.92)"
+          "rgba(255,255,255,0.93)"
         );
         cursor = next;
       }
 
       // Main invariant physical vector u
       drawArrow3D(ctx, state.cam, w, h, scale, [0, 0, 0], state.U, "#111827", 3.4, false);
-      const tip = projectPoint(scaleVec(state.U, 1.07), state.cam, w, h, scale);
-      drawLabelPill(ctx, tip.x, tip.y, mainLabel, "#111827", "rgba(254,249,195,0.95)");
+      const tip = projectPoint(scaleVec(state.U, 1.09), state.cam, w, h, scale);
+      drawLabelPill(ctx, tip.x, tip.y, mainLabel, "#111827", "rgba(254,249,195,0.96)");
     }
 
     function drawAll() {
