@@ -282,6 +282,9 @@ function renderCatalog() {
 
 function catalogEntry(lesson) {
   const item = document.createElement("li");
+  if (lesson.level === 2 || /^S\d+-\d+-\d+/i.test(lesson.code || "")) {
+    item.className = "is-sub";
+  }
   const button = document.createElement("button");
   const title = document.createElement("span");
   button.type = "button";

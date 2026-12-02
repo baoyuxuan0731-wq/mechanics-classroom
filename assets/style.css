@@ -122,6 +122,9 @@ h1 { font-size: clamp(2.6rem, 5.4vw, 4.6rem); font-weight: 800; line-height: 1.1
 .lesson-list { margin: 0 0 0 4px; padding: 0 0 0 10px; border-left: 1px solid #c6d6c7; list-style: none; }
 .lesson-list + h4 { margin-top: 12px; }
 .lesson-list li + li { margin-top: 3px; }
+.lesson-list li.is-sub { padding-left: 16px; position: relative; }
+.lesson-list li.is-sub::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 1px; background: #d2ded3; }
+.lesson-list li.is-sub button { font-size: .88rem; padding: 7px 8px; }
 .lesson-list button { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 10px 8px; text-align: left; color: inherit; background: transparent; border: 1px solid transparent; border-radius: 8px; font-size: .93rem; line-height: 1.45; overflow-wrap: anywhere; cursor: pointer; }
 .lesson-list button[aria-current="true"] { background: #e5eee2; border-color: #d1dfd0; color: var(--deep); font-weight: 750; }
 .lesson-list button:hover { background: #eef3e9; }

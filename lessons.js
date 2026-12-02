@@ -916,147 +916,347 @@ window.course = {
       ],
     },
     {
-      title: "第三章 直角坐标系中的应力 动力学基本方程",
+      title: "第二章 直角坐标系中的变形与运动",
       lessons: [
         {
-          id: "s3-1-1",
-          code: "S3-1-1",
-          title: "物质守恒定律",
-          description: String.raw`从物质集合的质量守恒出发，给出 Lagrange 形式的质量守恒表达式，通过体积比 $j$ 的变化率与物质导数推导出 Euler 形式连续性方程 $\dot{\rho} + \rho v_{k,k} = \frac{\partial\rho}{\partial t} + (\rho v_k)_{,k} = 0$，并说明其在固定空间控制体中的积分对应关系。`,
+          id: "s2-1",
+          code: "S2-1",
+          title: "物体的构形和坐标系，运动和变形的描述方法",
+          level: 1,
+          description: "建立连续介质的构形与运动概念，为后续在 Lagrange（物质）坐标系和 Euler（空间）坐标系中定量描述变形与运动打下基础。",
           video: "",
           notes: [
             {
-              heading: "1–3. 质量守恒、物质集合与物质",
+              heading: "物体构形与运动（Word 第 14 页 / PPT 课程 2 第 4 页）",
               paragraphs: [
-                "**1. 质量守恒：**在运动和变形过程中，物质集合的物质（质量）保持为常数。",
-                "**2. 物质集合：**由相同质点组成的集合。",
-                "**3. 物质：**",
+                "**物体构形：**物体在空间占据一定的区域，构成{r:空间的几何形状}。",
+                "**运动：**物体的空间位置随{r:时间}的变化，物体运动时，{r:构形发生变化}。",
+              ],
+              blocks: [
+                {
+                  type: "figure",
+                  src: "./assets/s2-1-configuration-taihedian.png",
+                  width: 392,
+                  height: 230,
+                  alt: "紫禁城太和殿正主面图，用于类比物体在空间所占据的几何形状（构形）",
+                  caption: "以紫禁城太和殿正主面图直观理解「物体构形」——物体在空间所占据的几何形状（PowerPoint 课程 2 第 4 页）。",
+                },
+                {
+                  type: "figure",
+                  src: "./assets/s2-1-motion-dog.png",
+                  width: 429,
+                  height: 242,
+                  alt: "伸展的小狗简笔画，用于示意物体空间位置随时间变化且构形随之改变",
+                  caption: "以伸展过程示意「运动」——物体空间位置随时间变化且构形随之改变（PowerPoint 课程 2 第 4 页）。",
+                },
+              ],
+            },
+            {
+              heading: "本节学习路径",
+              paragraphs: [
+                "围绕「物体构形随时间变化」这一核心，§2-1 分两步展开定量描述：",
               ],
               blocks: [
                 {
                   type: "list",
-                  ordered: false,
+                  ordered: true,
                   items: [
-                    String.raw`（1）**集中质量：**$M^i \ (i = 1, 2, \dots, N)$，$N$ 为集中质量的数目。`,
-                    "（2）**分布质量**（原讲义写作「分部质量」）：",
+                    String.raw`**§2-1-1 Lagrange 与 Euler 坐标系：**区分初始构形、现时构形与中间构形，建立 L/E 坐标系及两点转移张量 $\boldsymbol{\delta}$。`,
+                    "**§2-1-2 运动和变形的描述：**分别在 L 法与 E 法下写出物理量的物质导数（含局部变化率与对流项）。",
+                  ],
+                },
+              ],
+            },
+          ],
+          question: "某刚体在三维空间中发生纯平移与纯转动（无内部变形），从连续介质力学的角度来看，它是否发生了「运动」？它的「构形」有没有变化？",
+          answer: "发生了运动，且空间构形（即物体在空间中所占据的位置与朝向区域）发生了变化；但物体内部各质点之间的相对距离和局部形状保持不变（属于无应变的刚体运动）。更一般的变形体运动则同时改变物体的空间位置、朝向与局部几何形状。",
+          source: "依据颜志淼《连续介质力学》课程 2（2026 年 9 月 30 日）第 4 页与《课堂》Word 讲义第二章 §2-1（第 14 页）整理；配图取自 PowerPoint，自测为补充。",
+        },
+        {
+          id: "s2-1-1",
+          code: "S2-1-1",
+          title: "Lagrange 与 Euler 坐标系",
+          level: 2,
+          description: String.raw`区分初始构形 $B$、现时构形 $b$ 与中间构形，掌握 Lagrange（物质）坐标系与 Euler（空间）坐标系的表示方法，并推导连接两套直角坐标系的两点转移张量 $\boldsymbol{\delta}$ 及其正交规律。`,
+          video: "",
+          notes: [
+            {
+              heading: "三类构形与 L / E 坐标系定义（Word 第 14 页 / PPT 课程 2 第 5 页）",
+              paragraphs: [
+                "为了定量追踪同一物质点在不同时刻的空间位置，需要同时引入固结于初始构形的物质坐标系与固结于空间的空间坐标系。",
+              ],
+              blocks: [
+                {
+                  type: "legend",
+                  items: [
+                    { color: "red", text: "红框：作业 / 重点证明结论" },
+                    { color: "blue", text: "蓝框：核心表达式" },
+                    { color: "orange", text: "红字重点：关键转换结论" },
                   ],
                 },
                 {
+                  type: "figure",
+                  src: "./assets/s2-1-1-l-e-coords.png",
+                  width: 813,
+                  height: 514,
+                  alt: "图 2-1 L 和 E 坐标系，展示初始构形 B（原点 O，基矢 I_I, I_II, I_III，质点 X）与现时构形 b（原点 o，基矢 i_1, i_2, i_3，质点 x），偏移矢量 d 与位移矢量 u",
+                  caption: "图 2-1 L 和 E 坐标系（Word 讲义第 14 页 / PPT 课程 2 第 5、7 页）。",
+                },
+                { type: "subhead", text: "构形分类与字母约定" },
+                {
+                  type: "list",
+                  ordered: true,
+                  items: [
+                    String.raw`**初始构形 $B$：**物体即将开始但尚未运动的时刻 $t_0$；**大写字母**：$B,\ \mathbf{X},\ U_K,\ E_{KL}$（讲义记作 $B,\ X,\ U_K,\ E_{kl}$）。`,
+                    String.raw`**现时构形 $b$：**瞬时的物体空间图形 $t$；**小写字母**：$b,\ \mathbf{x},\ u_k$。`,
+                    "**中间构形：**初始构形和现时构形之间的任一构形。",
+                  ],
+                },
+                { type: "subhead", text: "Lagrange 坐标系（物质坐标系），简写 L 坐标系" },
+                { type: "p", text: String.raw`与初始构形固结在一起，用物质坐标 $X_K$ 标识质点：` },
+                {
                   type: "formula",
-                  tex: String.raw`\rho = \lim_{\Delta v \to 0} \frac{\Delta m}{\Delta v} = \frac{\mathrm{d}m}{\mathrm{d}v}`,
+                  tex: String.raw`\mathbf{x} = \mathbf{x}(\mathbf{X}, t) \quad \text{或} \quad x_k = x_k(X_K, t)`,
+                },
+                { type: "subhead", text: "Euler 坐标系（空间坐标系），简写 E 坐标系" },
+                { type: "p", text: String.raw`与空间固结在一起，用空间坐标 $x_k$ 观察流场（流体力学常用）：` },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{X} = \mathbf{X}(\mathbf{x}, t) \quad \text{或} \quad X_K = X_K(x_k, t)`,
                 },
               ],
             },
             {
-              heading: "4–5. 物质集合质量不变与 Lagrange 形式",
+              heading: "1. 基矢关系（Word 第 15 页 / PPT 课程 2 第 7 页）",
               paragraphs: [
-                "**4. 由相同物质组成的物质集合，在任何瞬时其质量保持不变：**",
+                "参考构形（L 坐标系）的基矢 $\\mathbf{I}_K$ 与当前构形（E 坐标系）的基矢 $\\mathbf{i}_k$ 各自构成三维右手正交归一基：",
               ],
               blocks: [
                 {
                   type: "formula",
-                  tex: String.raw`\begin{aligned} \frac{\mathrm{d}}{\mathrm{d}t}\int_v \rho(\mathbf{x}, t)\,\mathrm{d}v &= 0 \\ \xrightarrow{\ \mathrm{d}v = j\,\mathrm{d}V\ }\ \frac{\mathrm{d}}{\mathrm{d}t}\int_V \rho(\mathbf{x}, t)\,j\,\mathrm{d}V &= \int_V \frac{\mathrm{d}}{\mathrm{d}t}\left[\rho(\mathbf{x}, t)\,j\,\mathrm{d}V\right] = 0 \end{aligned}`,
-                },
-                { type: "p", text: "**5. Lagrange 形式：**" },
-                {
-                  type: "formula",
-                  tex: String.raw`\frac{\mathrm{d}}{\mathrm{d}t}(\rho j\,\mathrm{d}V) = 0 \quad \text{或} \quad \frac{\mathrm{d}}{\mathrm{d}t}(\rho\,\mathrm{d}v) = 0`,
+                  tex: String.raw`\begin{aligned} \mathbf{I}_K \cdot \mathbf{I}_L &= \delta_{KL} \\ \mathbf{i}_k \cdot \mathbf{i}_l &= \delta_{kl} \end{aligned}`,
                 },
                 {
                   type: "figure",
-                  src: "./assets/s3-1-1-material-volume.png",
-                  width: 277,
-                  height: 280,
-                  alt: "现时构形中的物质体积 v、边界面 a、微面元 da 及其外法向单位矢量 n",
-                  caption: String.raw`现时构形中的物质体积 $v$、边界面 $a$、微面元 $\mathrm{d}a$ 与外法向单位矢量 $\mathbf{n}$（Word 讲义 §3-1-1 原图）。`,
+                  src: "./assets/s2-1-1-basis-orthogonality.png",
+                  width: 770,
+                  height: 323,
+                  alt: "参考构形 I_K·I_L 与当前构形 i_k·i_l 的单位矩阵热力图",
+                  caption: String.raw`参考构形 $\mathbf{I}_K \cdot \mathbf{I}_L$ 与当前构形 $\mathbf{i}_k \cdot \mathbf{i}_l$ 的正交归一矩阵示意（Word 讲义第 15 页）。`,
+                },
+                {
+                  type: "figure",
+                  src: "./assets/s2-1-1-two-bases-3d.png",
+                  width: 745,
+                  height: 653,
+                  alt: "三维坐标系中参考基矢量 I_K（蓝色）与当前基矢量 i_k（红色）的两组正交归一基矢量图",
+                  caption: String.raw`参考基矢量 $\mathbf{I}_K$（蓝）与当前基矢量 $\mathbf{i}_k$（红）两组正交归一基矢量三维示意（Word 讲义第 15 页）。`,
                 },
               ],
             },
             {
-              heading: "6. Euler 形式（连续性方程）",
+              heading: "2. 转移张量（坐标轴夹角的方向余弦）",
               paragraphs: [
-                "将材料微元的质量守恒改写为空间场量的局部微分方程，得到连续介质力学中最基本的蓝框控制方程之一：",
+                "连接参考构形与当前构形两套不同直角坐标系的桥梁，是两套单位基矢量之间夹角的方向余弦：",
+              ],
+              blocks: [
+                {
+                  type: "formula",
+                  tex: String.raw`\hat{\delta}_{kK} = \mathbf{i}_k \cdot \mathbf{I}_K = \mathbf{I}_K \cdot \mathbf{i}_k = \hat{\delta}_{Kk}`,
+                },
+                {
+                  type: "p",
+                  tone: "note",
+                  text: String.raw`注：Word 讲义在定义处记作 $\hat{\delta}_{kK}$ 以区别于同一坐标系内的 Kronecker 符号 $\delta_{kl}$，PPT 与后续推导中常简记为 $\delta_{kK}$。`,
+                },
+                {
+                  type: "figure",
+                  src: "./assets/s2-1-1-direction-cosine-heatmaps.png",
+                  width: 1114,
+                  height: 521,
+                  alt: "方向余弦矩阵数值与两组坐标轴之间的夹角（度）对照热力图",
+                  caption: "方向余弦矩阵与两组坐标轴之间的夹角（度）热力图（Word 讲义第 15 页）。",
+                },
+                {
+                  type: "figure",
+                  src: "./assets/s2-1-1-direction-cosines-3d.png",
+                  width: 1000,
+                  height: 650,
+                  alt: "参考坐标轴 I_K（蓝）与当前坐标轴 i_k（红）在三维空间中的夹角与方向余弦示意",
+                  caption: "两组坐标系之间的方向余弦三维示意（Word 讲义第 15 页）。",
+                },
+              ],
+            },
+            {
+              heading: "3. 坐标变换（Word 第 16 页 / PPT 课程 2 第 7 页）",
+              paragraphs: [
+                "将转移张量写成两套基矢量的并矢展开形式，即可直接实现基矢量之间的正交投影展开：",
               ],
               blocks: [
                 {
                   type: "formula",
                   box: "blue",
-                  tex: String.raw`\dot{\rho} + \rho v_{k,k} = \frac{\partial\rho}{\partial t} + (\rho v_k)_{,k} = 0`,
+                  tex: String.raw`\boldsymbol{\delta} = \hat{\delta}_{kK}\,\mathbf{i}_k \otimes \mathbf{I}_K`,
+                },
+                {
+                  type: "p",
+                  text: "当 L 坐标系与 E 坐标系各自作坐标旋转变换时（PPT 课程 2 第 7 页）：",
+                },
+                {
+                  type: "formula",
+                  tex: String.raw`\bar{\delta}_{kK} = q_{kl} Q_{KL}\delta_{lL}, \qquad \bar{\boldsymbol{\delta}} = \mathbf{q}\boldsymbol{\delta}\mathbf{Q}^{\mathrm{T}}`,
+                },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{i}_k = \delta_{kK}\mathbf{I}_K`,
+                },
+                {
+                  type: "formula",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`\mathbf{I}_K = \delta_{kK}\mathbf{i}_k`,
                 },
                 {
                   type: "derivation",
-                  title: "推导过程：从 Lagrange 微元质量守恒到 Euler 形式",
+                  title: "推导过程：基矢量展开与转移张量表达式",
                   open: true,
                   steps: [
-                    { type: "subhead", text: String.raw`第一步：体积比 $j$ 的变化率（行列式求导公式）` },
+                    { type: "p", text: String.raw`已知：$\delta_{kK} = \mathbf{i}_k \cdot \mathbf{I}_K$，$\mathbf{I}_K \cdot \mathbf{I}_L = \delta_{KL}$。` },
                     {
                       type: "p",
-                      text: String.raw`参考体积元 $\mathrm{d}V$ 固定。用行列式求导公式，体积比 $j$ 的变化率等于 $j$ 乘以速度梯度的迹；在直角坐标系中，这个迹就是速度散度 $v_{k,k}$：`,
+                      text: String.raw`由于当前构形的基矢量构成一组正交归一基，因此任意矢量都可以用这组基矢量展开。对于参考构形的基矢量 $\mathbf{I}_K$，有：`,
                     },
                     {
                       type: "formula",
-                      tex: String.raw`\dot{j} = \frac{\mathrm{d}j}{\mathrm{d}t} = j\,\mathrm{tr}\!\left(\dot{\mathbf{F}}\mathbf{F}^{-1}\right) = j v_{k,k}`,
-                    },
-                    { type: "subhead", text: String.raw`第二步：对材料微元质量 $\rho j\,\mathrm{d}V$ 求物质导数` },
-                    {
-                      type: "p",
-                      text: String.raw`从 $\rho j\,\mathrm{d}V$ 开始，这就是当前密度乘以当前体积，也就是这个材料微元的质量。跟踪同一个材料微元时，$\mathrm{d}V$ 固定，所以只对 $\rho j$ 用乘积法则，再把 $j$ 的时间变化率换成 $j$ 乘速度散度 $v_{k,k}$ 并提取公因子：`,
+                      tex: String.raw`\mathbf{I}_K = (\mathbf{I}_K \cdot \mathbf{i}_k)\mathbf{i}_k = (\mathbf{i}_k \cdot \mathbf{I}_K)\mathbf{i}_k = \delta_{kK}\mathbf{i}_k`,
                     },
                     {
                       type: "formula",
-                      tex: String.raw`\begin{aligned} \frac{\mathrm{d}}{\mathrm{d}t}(\rho j\,\mathrm{d}V) &= \dot{\rho}\,j\,\mathrm{d}V + \rho\frac{\mathrm{d}j}{\mathrm{d}t}\,\mathrm{d}V \\ &= \dot{\rho}\,j\,\mathrm{d}V + \rho j v_{k,k}\,\mathrm{d}V \\ &= \left(\dot{\rho} + \rho v_{k,k}\right) j\,\mathrm{d}V = 0 \end{aligned}`,
-                    },
-                    {
-                      type: "p",
-                      text: String.raw`最后等于零，是因为**同一个材料微元的质量守恒**。除去正的当前体积元 $\mathrm{d}v = j\,\mathrm{d}V > 0$ 后，得到连续性方程的第一种形式：`,
-                    },
-                    {
-                      type: "formula",
-                      tex: String.raw`\dot{\rho} + \rho v_{k,k} = 0`,
-                    },
-                    { type: "subhead", text: String.raw`第三步：按链式法则展开密度的物质导数 $\dot{\rho}$` },
-                    {
-                      type: "p",
-                      text: String.raw`跟着材料点走时，时间 $t$ 在变，它的当前位置 $x_k$ 也在变。所以密度的随动变化率有两项：第一项是在**固定空间位置**看到的密度变化，第二项是**材料点移动到密度不同的位置**所带来的变化。当前位置对时间的导数就是速度分量 $v_k$：`,
-                    },
-                    {
-                      type: "formula",
-                      tex: String.raw`\begin{aligned} \dot{\rho}(\mathbf{x}, t) &= \frac{\mathrm{d}\rho}{\mathrm{d}t} = \frac{\partial\rho}{\partial t} + \frac{\partial\rho}{\partial x_k}\frac{\mathrm{d}x_k}{\mathrm{d}t} \\ &= \frac{\partial\rho}{\partial t} + \frac{\partial\rho}{\partial x_k}v_k \end{aligned}`,
-                    },
-                    { type: "subhead", text: "第四步：代回并合并空间导数项" },
-                    {
-                      type: "p",
-                      text: String.raw`把上一步的 $\dot{\rho}$ 代回 $\dot{\rho} + \rho v_{k,k} = 0$。右边后两项恰好是对乘积 $\rho v_k$ 做空间求导时产生的两项，可以合成一项，得到**欧拉形式质量守恒方程**：`,
-                    },
-                    {
-                      type: "formula",
-                      tex: String.raw`\begin{aligned} \dot{\rho} + \rho v_{k,k} &= \frac{\partial\rho}{\partial t} + \frac{\partial\rho}{\partial x_k}v_k + \rho v_{k,k} \\ &= \frac{\partial\rho}{\partial t} + (\rho v_k)_{,k} = 0 \end{aligned}`,
+                      tex: String.raw`\boldsymbol{\delta} = \mathbf{I}_K \otimes \mathbf{I}_K = \left[(\mathbf{I}_K \cdot \mathbf{i}_k)\mathbf{i}_k\right] \otimes \mathbf{I}_K = (\mathbf{I}_K \cdot \mathbf{i}_k)(\mathbf{i}_k \otimes \mathbf{I}_K) = \delta_{kK}\mathbf{i}_k \otimes \mathbf{I}_K`,
                     },
                   ],
                 },
               ],
             },
             {
-              heading: "7. Euler 形式空间对应关系",
+              heading: String.raw`4. $\mathbf{u}$ 两坐标系表达方式（Word 第 16–17 页 / PPT 课程 2 第 7 页）`,
               paragraphs: [
-                String.raw`把欧拉连续性方程 $\frac{\partial\rho}{\partial t} + (\rho v_k)_{,k} = 0$ 在固定空间体积 $v$ 上积分，并由高斯散度定理将体积分 $\int_v (\rho v_k)_{,k}\,\mathrm{d}v$ 化为边界面 $a$ 上的通量积分 $\int_a \rho \mathbf{v}\cdot\mathbf{n}\,\mathrm{d}a$：`,
+                String.raw`同一矢量 $\mathbf{u}$ 是客观存在的几何量，在当前构形基底与参考构形基底下具有不同的分量表示：`,
               ],
               blocks: [
                 {
                   type: "formula",
-                  tex: String.raw`\underbrace{\int_v \frac{\partial\rho}{\partial t}\,\mathrm{d}v}_{\color{#1d4ed8}{\text{（}v\text{ 中质量变化率）}}} + \underbrace{\int_a \rho\mathbf{v}\cdot\mathbf{n}\,\mathrm{d}a}_{\color{#1d4ed8}{\text{（物质流出 }v\text{ 的质量速率）}}} = 0`,
+                  box: "blue",
+                  badge: "作业",
+                  tex: String.raw`\mathbf{u} = u_k\mathbf{i}_k = U_K\mathbf{I}_K`,
+                },
+                {
+                  type: "derivation",
+                  title: "推导：用基矢变换联系两套坐标分量",
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\mathbf{u} = u_k\mathbf{i}_k = u_k\delta_{kK}\mathbf{I}_K \implies U_K = \delta_{kK} u_k`,
+                    },
+                    {
+                      type: "p",
+                      text: String.raw`同理，将 $\mathbf{I}_K = \delta_{kK}\mathbf{i}_k$ 代入 $\mathbf{u} = U_K\mathbf{I}_K$，得 $u_k = \delta_{kK} U_K$。`,
+                    },
+                  ],
+                },
+                { type: "p", text: "写成张量 / 矩阵形式的关系：" },
+                {
+                  type: "formula",
+                  tex: String.raw`\mathbf{u} = \boldsymbol{\delta}\mathbf{U}`,
                 },
                 {
                   type: "p",
-                  tone: "note",
-                  text: String.raw`物理含义：固定空间控制体 $v$ 内质量随时间的增加率，与通过边界面 $a$ 净流出控制体的质量速率之和为零。特别地，对于不可压缩介质（$\dot{\rho} = 0$），连续性方程简化为速度散度为零：$v_{k,k} = \nabla \cdot \mathbf{v} = 0$。`,
+                  text: "{rb:（转移张量实现两坐标系量转换）}",
+                },
+                {
+                  type: "figure",
+                  src: "./assets/s2-1-1-vector-decomposition.png",
+                  width: 1200,
+                  height: 600,
+                  alt: "同一个矢量 u 在参考构形 B（U_K I_K）与当前构形 b（u_i i_i）两套坐标系中的分量分解对比图",
+                  caption: String.raw`同一个矢量 $\mathbf{u}$ 在参考构形 $B$（$U_K\mathbf{I}_K$）与当前构形 $b$（$u_i\mathbf{i}_i$）两套坐标系中的分解（Word 讲义第 16 页）。`,
+                },
+                {
+                  type: "formula",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`\mathbf{U} = \boldsymbol{\delta}^{\mathrm{T}}\mathbf{u}`,
+                },
+                {
+                  type: "derivation",
+                  title: String.raw`推导：由 $\mathbf{u} = \boldsymbol{\delta}\mathbf{U}$ 推证 $\mathbf{U} = \boldsymbol{\delta}^{\mathrm{T}}\mathbf{u}$（PPT「展开讲一下」）`,
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \mathbf{u} &= \boldsymbol{\delta}\mathbf{U} \\ \Rightarrow\ \boldsymbol{\delta}^{\mathrm{T}}\mathbf{u} &= \boldsymbol{\delta}^{\mathrm{T}}\boldsymbol{\delta}\mathbf{U} = \mathbf{I}\mathbf{U} = \mathbf{U} \\ \Rightarrow\ \mathbf{U} &= \boldsymbol{\delta}^{\mathrm{T}}\mathbf{u} \end{aligned}`,
+                    },
+                  ],
+                },
+                {
+                  type: "figure",
+                  src: "./assets/s2-1-1-shifter-basis-decomp.png",
+                  width: 1350,
+                  height: 900,
+                  alt: "转移张量将参考基矢量 I_1, I_2, I_3 在当前基底 i_1, i_2, i_3 中分解的四联三维图",
+                  caption: String.raw`转移张量：方向余弦及参考基矢 $\mathbf{I}_1, \mathbf{I}_2, \mathbf{I}_3$ 在当前基底中的分解（Word 讲义第 17 页）。`,
+                },
+              ],
+            },
+            {
+              heading: "5. 转移张量服从规律（Word 第 17 页 / PPT 课程 2 第 7 页）",
+              paragraphs: [
+                "转移张量满足正交缩并律：分别对大写指标 $K$ 或小写指标 $k$ 缩并后，退化为各自坐标系内的 Kronecker $\\delta$ 符号。",
+              ],
+              blocks: [
+                {
+                  type: "formula",
+                  label: "①",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`\delta_{lK}\delta_{kK} = \delta_{lk}`,
+                },
+                {
+                  type: "derivation",
+                  title: String.raw`推导 ①：对大写指标 $K$ 缩并`,
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \delta_{lK}\delta_{kK} &= (\mathbf{i}_l \cdot \mathbf{I}_K)(\mathbf{i}_k \cdot \mathbf{I}_K) \\ &= \mathbf{i}_l \cdot (\mathbf{I}_K \otimes \mathbf{I}_K) \cdot \mathbf{i}_k \\ &= \mathbf{i}_l \cdot \mathbf{I} \cdot \mathbf{i}_k \\ &= \mathbf{i}_l \cdot \mathbf{i}_k = \delta_{lk} \end{aligned}`,
+                    },
+                  ],
+                },
+                {
+                  type: "formula",
+                  label: "②",
+                  box: "red",
+                  badge: "作业",
+                  tex: String.raw`\delta_{kL}\delta_{kK} = \delta_{LK}`,
+                },
+                {
+                  type: "derivation",
+                  title: String.raw`推导 ②：对小写指标 $k$ 缩并`,
+                  open: true,
+                  steps: [
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \delta_{kL}\delta_{kK} &= (\mathbf{i}_k \cdot \mathbf{I}_L)(\mathbf{i}_k \cdot \mathbf{I}_K) \\ &= \mathbf{I}_L \cdot (\mathbf{i}_k \otimes \mathbf{i}_k) \cdot \mathbf{I}_K \\ &= \mathbf{I}_L \cdot \mathbf{I} \cdot \mathbf{I}_K \\ &= \mathbf{I}_L \cdot \mathbf{I}_K = \delta_{LK} \end{aligned}`,
+                    },
+                  ],
                 },
               ],
             },
           ],
-          question: String.raw`某流体做定常可压缩流动（固定空间点处的密度不随时间变化，即 $\frac{\partial\rho}{\partial t} = 0$），但其密度在空间上不均匀。此时速度散度 $v_{k,k}$ 一定为零吗？`,
-          answer: String.raw`不一定为零。由连续性方程 $\frac{\partial\rho}{\partial t} + \frac{\partial\rho}{\partial x_k}v_k + \rho v_{k,k} = 0$ 可知，当 $\frac{\partial\rho}{\partial t} = 0$ 时仍有 $v_{k,k} = -\frac{1}{\rho}\frac{\partial\rho}{\partial x_k}v_k$；只要质点沿着密度梯度方向运动（对流项不为零），体积微元仍可发生膨胀或压缩。只有当质点自身的密度沿轨迹不变（$\dot{\rho} = 0$，不可压缩条件）时，才有 $v_{k,k} = 0$。`,
-          source: "依据《课堂》Word 讲义第三章 §3-1-1（第 13–14 页与第 82–83 页合并整理）。原图取自 Word 讲义，课堂自测与物理补充为新增。",
+          question: String.raw`两点转移张量 $\delta_{kK}$ 与同一坐标系内的 Kronecker 符号 $\delta_{kl}$（或 $\delta_{KL}$）有什么本质区别？在什么情况下 $\delta_{kK}$ 的矩阵恰好等于单位矩阵 $\mathbf{I}$？`,
+          answer: String.raw`$\delta_{kl}$ 和 $\delta_{KL}$ 度量同一套正交归一基内部基矢的点积，取值只能是 $1$ 或 $0$（单位矩阵）；而 $\delta_{kK} = \mathbf{i}_k \cdot \mathbf{I}_K$ 连接现时与初始两套不同的直角坐标系，是一般正交矩阵（元素为两套坐标轴夹角的方向余弦，可取 $[-1, 1]$ 之间的实数，如讲义图中的 $0.770, -0.401$ 等）。只有当两套坐标系的坐标轴方向完全重合（$\mathbf{i}_k = \mathbf{I}_K$，$k=K=1,2,3$）时，$\delta_{kK}$ 才退化为单位矩阵（即两坐标系重合、只保留坐标原点平移时）。`,
+          source: "依据颜志淼《连续介质力学》课程 2（2026 年 9 月 30 日）第 5、7 页与新版《课堂》Word 讲义 §2-1-1（第 14–17 页）整理；配图取自 Word 讲义原图及三维数值可视化图，课堂自测为补充。",
         },
       ],
     },
