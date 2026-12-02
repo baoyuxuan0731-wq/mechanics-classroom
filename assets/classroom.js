@@ -246,6 +246,48 @@ function renderBlock(block) {
       }
       return cards;
     }
+    case "widget": {
+      const card = document.createElement("div");
+      card.className = "widget-card";
+      card.dataset.widget = block.name || "";
+      if (block.title || block.subtitle) {
+        const head = document.createElement("div");
+        head.className = "widget-head";
+        if (block.title) {
+          const title = document.createElement("h4");
+          title.className = "widget-title";
+          renderRichText(title, block.title);
+          head.append(title);
+        }
+        if (block.subtitle) {
+          const sub = document.createElement("p");
+          sub.className = "widget-subtitle";
+          renderRichText(sub, block.subtitle);
+          head.append(sub);
+        }
+        card.append(head);
+      }
+      const mount = document.createElement("div");
+      mount.className = "widget-mount";
+      card.append(mount);
+      if (typeof window.classroomWidgets?.[block.name] === "function") {
+        window.classroomWidgets[block.name](mount, block);
+      }
+      if (block.staticFigures?.length) {
+        const ref = document.createElement("details");
+        ref.className = "widget-static-ref";
+        const sum = document.createElement("summary");
+        sum.textContent = `查看原讲义静态配图对照（${block.staticFigures.length} 张）`;
+        const body = document.createElement("div");
+        body.className = "widget-static-body";
+        for (const fig of block.staticFigures) {
+          body.append(renderFigure(fig));
+        }
+        ref.append(sum, body);
+        card.append(ref);
+      }
+      return card;
+    }
     default:
       return document.createDocumentFragment();
   }
