@@ -1132,7 +1132,7 @@ window.course = {
                     },
                     {
                       type: "formula",
-                      tex: String.raw`\boldsymbol{\delta} = \mathbf{I}_K \otimes \mathbf{I}_K = \left[(\mathbf{I}_K \cdot \mathbf{i}_k)\mathbf{i}_k\right] \otimes \mathbf{I}_K = (\mathbf{I}_K \cdot \mathbf{i}_k)(\mathbf{i}_k \otimes \mathbf{I}_K) = \delta_{kK}\mathbf{i}_k \otimes \mathbf{I}_K`,
+                      tex: String.raw`\begin{aligned} \boldsymbol{\delta} &= \mathbf{I}_K \otimes \mathbf{I}_K = \left[(\mathbf{I}_K \cdot \mathbf{i}_k)\mathbf{i}_k\right] \otimes \mathbf{I}_K \\ &= (\mathbf{I}_K \cdot \mathbf{i}_k)(\mathbf{i}_k \otimes \mathbf{I}_K) = \delta_{kK}\mathbf{i}_k \otimes \mathbf{I}_K \end{aligned}`,
                     },
                   ],
                 },
