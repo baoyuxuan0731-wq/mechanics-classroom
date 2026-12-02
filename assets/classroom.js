@@ -30,10 +30,11 @@ const TEXT_STYLE_MAP = {
   b: ["span", "txt-blue"],
   bb: ["strong", "txt-blue"],
   o: ["span", "txt-orange"],
+  box: ["span", "txt-box"],
 };
 
 function appendRichText(container, text) {
-  const parts = String(text).split(/(\$[^$]+\$|\*\*[^*]+\*\*|\{(?:rb|bb|r|b|o):[^}]+\})/g);
+  const parts = String(text).split(/(\$[^$]+\$|\*\*[^*]+\*\*|\{(?:rb|bb|box|r|b|o):[^}]+\})/g);
   for (const part of parts) {
     if (!part) continue;
     if (part.startsWith("$") && part.endsWith("$") && part.length > 2) {
@@ -46,7 +47,7 @@ function appendRichText(container, text) {
       appendRichText(strong, part.slice(2, -2));
       container.append(strong);
     } else {
-      const styled = part.match(/^\{(rb|bb|r|b|o):([^}]+)\}$/);
+      const styled = part.match(/^\{(rb|bb|box|r|b|o):([^}]+)\}$/);
       if (styled) {
         const [tag, cls] = TEXT_STYLE_MAP[styled[1]];
         const el = document.createElement(tag);

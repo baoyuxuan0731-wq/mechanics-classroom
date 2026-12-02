@@ -1269,6 +1269,143 @@ window.course = {
           answer: String.raw`$\delta_{kl}$ 和 $\delta_{KL}$ 度量同一套正交归一基内部基矢的点积，取值只能是 $1$ 或 $0$（单位矩阵）；而 $\delta_{kK} = \mathbf{i}_k \cdot \mathbf{I}_K$ 连接现时与初始两套不同的直角坐标系，是一般正交矩阵（元素为两套坐标轴夹角的方向余弦，可取 $[-1, 1]$ 之间的实数，如讲义图中的 $0.770, -0.401$ 等）。只有当两套坐标系的坐标轴方向完全重合（$\mathbf{i}_k = \mathbf{I}_K$，$k=K=1,2,3$）时，$\delta_{kK}$ 才退化为单位矩阵（即两坐标系重合、只保留坐标原点平移时）。`,
           source: "依据颜志淼《连续介质力学》课程 2（2026 年 9 月 30 日）第 5、7 页与新版《课堂》Word 讲义 §2-1-1（第 14–17 页）整理；配图取自 Word 讲义原图及三维数值可视化图，课堂自测为补充。",
         },
+        {
+          id: "s2-1-2",
+          code: "S2-1-2",
+          title: "运动和变形的描述",
+          level: 2,
+          description: String.raw`对照 Lagrange（L 法）与 Euler（E 法）下物理量随时间的变化率，推导包含局部变化率与对流项的物质导数公式 $\frac{\mathrm{D}\varphi}{\mathrm{D}t} = \frac{\partial\varphi}{\partial t} + v_k\frac{\partial\varphi}{\partial x_k}$，并结合岩石单轴压缩裂纹损伤图景、73 秒配套动画与二维交互实验室完成数值对账。`,
+          duration: "1:13",
+          poster: "./assets/s2-1-2-poster.jpg",
+          video: "./videos/s2-1-2.mp4",
+          notes: [
+            {
+              heading: "1. L 法与 E 法：时间变化率的两种描述方式（Word 第 18–19 页）",
+              paragraphs: [
+                String.raw`连续介质内的物理量 $\varphi$（如温度、密度、应力分量或损伤度）在不同观察基准下具有不同的自变量与时间求导规则。如图 2-1 所示，L 法固结于参考构形并用物质坐标 $\mathbf{X}$ 追踪质点，E 法固结于空间并用现时空间坐标 $\mathbf{x}$ 观测瞬时场分布。`,
+              ],
+              blocks: [
+                {
+                  type: "legend",
+                  items: [
+                    { color: "blue", text: "蓝框：核心表达式（L 法 / E 法导数）" },
+                    { color: "orange", text: "橙字与方框：讲义原批注与关键标签概念" },
+                  ],
+                },
+                {
+                  type: "figure",
+                  src: "./assets/s2-1-1-l-e-coords.png",
+                  width: 813,
+                  height: 514,
+                  alt: "图 2-1 L 和 E 坐标系对照图",
+                  caption: String.raw`图 2-1 L 坐标系与 E 坐标系（Word 讲义 §2-1-2 第 18 页沿用）：$\mathbf{X}$ 为参考构形物质坐标，$\mathbf{x}$ 为现时构形空间坐标。`,
+                },
+                { type: "subhead", text: "（1）L 法（Lagrange 物质描述）" },
+                {
+                  type: "p",
+                  text: String.raw`物理量直接写作物质坐标 $\mathbf{X}$ 与时间 $t$ 的函数 $\varphi = \varphi(\mathbf{X}, t)$（讲义在时间导数处亦简写为 $\dot{\varphi}(\mathbf{X}, t)$）：`,
+                },
+                {
+                  type: "formula",
+                  box: "blue",
+                  tex: String.raw`\begin{aligned} \dot{\varphi}(\mathbf{X}, t) = \frac{\mathrm{d}\varphi(\mathbf{X}, t)}{\mathrm{d}t} &= \frac{\partial\varphi(\mathbf{X}, t)}{\partial t} + \frac{\partial\varphi(\mathbf{X}, t)}{\partial X_K}\frac{\mathrm{d}X_K}{\mathrm{d}t} \\ &= \frac{\partial\varphi(\mathbf{X}, t)}{\partial t}, \qquad \left(\text{其中 }\frac{\mathrm{d}X_K}{\mathrm{d}t} = 0\right) \end{aligned}`,
+                },
+                {
+                  type: "p",
+                  tone: "note",
+                  text: String.raw`{o:L 法跟踪特定质点，其 }{box:物质坐标标签}{o: }$\mathbf{X}${o: 是质点在参考构形中的永久编号，不随时间改变（}$\frac{\mathrm{d}X_K}{\mathrm{d}t} = 0${o:）；因此对时间求全导数就等于直接对 }$t${o: 求偏导数，不出现额外对流项。}`,
+                },
+                { type: "subhead", text: "（2）E 法（Euler 空间描述）与物质导数" },
+                {
+                  type: "p",
+                  text: String.raw`物理量写作现时空间坐标 $\mathbf{x}$ 与时间 $t$ 的函数 $\varphi = \varphi(\mathbf{x}, t)$。若追踪某时刻正在经过空间点 $\mathbf{x} = \mathbf{x}(\mathbf{X}, t)$ 的同一质点求时间全导数，必须对 $\mathbf{x}(\mathbf{X}, t)$ 使用链式求导法则：`,
+                },
+                {
+                  type: "formula",
+                  box: "blue",
+                  tex: String.raw`\begin{aligned} \dot{\varphi}(\mathbf{x}, t) = \frac{\mathrm{d}\varphi(\mathbf{x}, t)}{\mathrm{d}t} &= \frac{\partial\varphi(\mathbf{x}, t)}{\partial t} + \frac{\partial\varphi(\mathbf{x}, t)}{\partial x_k}\frac{\mathrm{d}x_k(\mathbf{X}, t)}{\mathrm{d}t} \\ &= \varphi_{,t}(\mathbf{x}, t) + \varphi_{,k}(\mathbf{x}, t)\,v_k(\mathbf{x}, t) \end{aligned}`,
+                },
+                {
+                  type: "p",
+                  text: String.raw`其中现时速度场满足欧拉—拉格朗日对应关系 $v_k(x_l, t) = v_k(X_L, t)$；逗号下标 $\varphi_{,t} \equiv \frac{\partial\varphi}{\partial t}$、$\varphi_{,k} \equiv \frac{\partial\varphi}{\partial x_k}$ 分别表示对时间和现时空间坐标的偏导数。`,
+                },
+                {
+                  type: "derivation",
+                  tone: "alt",
+                  title: String.raw`讲义橙字批注与岩石单轴压缩算例详解（Word 第 18–19 页，链式推导与物理图景）`,
+                  open: true,
+                  steps: [
+                    {
+                      type: "p",
+                      text: String.raw`{o:Euler 法}{bb:以固定的空间位置为观察基准，描述连续介质内部物理量随空间位置和时间的变化}{o:。与盯住固定颗粒的 L 法不同，它更像固定在实验台某一空间点上的传感器。}`,
+                    },
+                    {
+                      type: "p",
+                      text: String.raw`{o:**岩石单轴压缩物理图景：**在岩石单轴压缩试验中，设岩石内部标量物理量场为 }$\varphi(\mathbf{x}, t)${o:，关注某一特定岩石颗粒 $A$，它在时刻 $t$ 的空间位置记为 }$\mathbf{x} = \mathbf{x}_A(t)${o:，该颗粒随时间亲历的物理量就是 }$\varphi_A(t) = \varphi(\mathbf{x}_A(t), t)${o:。}`,
+                    },
+                    {
+                      type: "formula",
+                      tex: String.raw`\begin{aligned} \frac{\mathrm{d}\varphi_A}{\mathrm{d}t} &= \frac{\partial\varphi}{\partial t} + \frac{\partial\varphi}{\partial x_k}\frac{\mathrm{d}x_{A,k}}{\mathrm{d}t}, \qquad \frac{\mathrm{d}x_{A,k}}{\mathrm{d}t} = v_k \\ \Rightarrow\ \frac{\mathrm{D}\varphi}{\mathrm{D}t} &= \frac{\partial\varphi}{\partial t} + v_k\frac{\partial\varphi}{\partial x_k} = \frac{\partial\varphi}{\partial t} + \mathbf{v}\cdot\nabla\varphi \end{aligned}`,
+                    },
+                    {
+                      type: "list",
+                      ordered: false,
+                      items: [
+                        String.raw`**{o:局部变化率 }$\frac{\partial\varphi}{\partial t}${o:：}**{o:假想介质突然“冻结不动”，固定空间点 }$\mathbf{x}${o: 自身随时间演化带来的变化率（如试样整体加载升级导致的均质损伤增加）。}`,
+                        String.raw`**{o:对流项（运动引起的变化项）}$v_k\frac{\partial\varphi}{\partial x_k} = \mathbf{v}\cdot\nabla\varphi${o:：}**{o:即便空间场本身稳态不变，质点以速度 }$\mathbf{v}${o: 穿过空间梯度 }$\nabla\varphi${o: 时，自身经历的物理量仍会变化。}`,
+                      ],
+                    },
+                    {
+                      type: "p",
+                      text: String.raw`{o:**裂纹尖端非均匀损伤演化：**在岩石裂纹尖端附近，损伤分布呈现强烈非均匀性（存在显著 }$\nabla\varphi${o:）。岩石颗粒既处于整体持续加压中（}$\frac{\partial\varphi}{\partial t} \neq 0${o:），又随着压缩和横向扩展迁移穿过损伤梯度区（}$v_k\frac{\partial\varphi}{\partial x_k} \neq 0${o:），故总变化率必须由两项叠加。}`,
+                    },
+                    {
+                      type: "p",
+                      text: String.raw`{o:**为何工程中广泛采用 E 法？**L 法直接跟踪“颗粒”，物理解释最直接，但在大变形或流动问题中持续追踪海量质点轨迹极其困难；实际实验测点与数值网格常固定在空间中，利用物质导数 }$\frac{\mathrm{D}}{\mathrm{D}t}${o: 即可从固定的空间观测场反推出真实微元的演化率。}`,
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              heading: "2. L 法与 E 法时间变化率对照",
+              paragraphs: [
+                "下表对比了同一物质导数在两种描述视角下的数学结构与工程侧重：",
+              ],
+              blocks: [
+                {
+                  type: "table",
+                  caption: "表 2-1  Lagrange 法与 Euler 法物理量时间变化率对比",
+                  headers: ["比较维度", "Lagrange 法（L 法）", "Euler 法（E 法）"],
+                  rows: [
+                    ["观察基准", "固定于参考构形中的同一质点", "固定于现时空间坐标系中的空间点"],
+                    ["独立自变量", String.raw`物质坐标 $\mathbf{X}$ 与时间 $t$`, String.raw`空间坐标 $\mathbf{x}$ 与时间 $t$`],
+                    ["位置与时间关系", String.raw`$\frac{\mathrm{d}X_K}{\mathrm{d}t} \equiv 0$`, String.raw`$\frac{\mathrm{d}x_k}{\mathrm{d}t} = v_k(\mathbf{x}, t)$`],
+                    ["物质导数表达", String.raw`$\frac{\mathrm{D}\varphi}{\mathrm{D}t} = \frac{\partial\varphi(\mathbf{X},t)}{\partial t}$`, String.raw`$\frac{\mathrm{D}\varphi}{\mathrm{D}t} = \frac{\partial\varphi}{\partial t} + v_k\frac{\partial\varphi}{\partial x_k}$`],
+                    ["物理内涵", "直接记录物质微元的全程历史", "局部非定常变化与对流迁移两项耦合"],
+                  ],
+                },
+              ],
+            },
+            {
+              heading: "3. 物质导数二维互动实验室与视频算例对账",
+              paragraphs: [
+                String.raw`上方 73 秒配套动画展示了两种描述视角以及一个可解析手算的二维岩石损伤场算例；下方交互实验室把**裂纹尖端非均匀场**、**动画数值算例（$0.150 + 0.110 = 0.260$）**、**纯对流稳态场**与**对流相消零变化**做成可拖拽探针的实时验证工具。`,
+              ],
+              blocks: [
+                {
+                  type: "widget",
+                  name: "material-derivative-lab",
+                  title: "交互实验：L 视角 vs E 视角与物质导数三项实时拆解",
+                  subtitle: String.raw`在左侧标量场中点击或拖动蓝色固定测点 $P_0$，观察橙色质点 $A(t)$ 沿变形路径穿越 $P_0$ 时的时间历程曲线交汇，以及右下方链式法则与数值全导数对账。`,
+                },
+              ],
+            },
+          ],
+          question: String.raw`在岩石裂纹尖端非均匀损伤场中，若某固定传感器（E 法）测得局部损伤随时间增长率 $\frac{\partial\varphi}{\partial t} > 0$，请问随材料一起运动的某一颗粒 $A$ 的物质导数 $\frac{\mathrm{D}\varphi}{\mathrm{D}t}$ 是否一定大于 $0$？请结合对流项 $v_k\frac{\partial\varphi}{\partial x_k}$ 给出反例或极端情景。`,
+          answer: String.raw`不一定。物质导数 $\frac{\mathrm{D}\varphi}{\mathrm{D}t} = \frac{\partial\varphi}{\partial t} + \mathbf{v}\cdot\nabla\varphi$ 是局部变化率与对流项的代数和。虽然 $\frac{\partial\varphi}{\partial t} > 0$，但若质点速度 $\mathbf{v}$ 指向损伤梯度 $\nabla\varphi$ 减小的方向（夹角大于 $90^\circ$，即离开高损伤核心向低损伤区移动），则对流项 $\mathbf{v}\cdot\nabla\varphi < 0$；当 $|\mathbf{v}\cdot\nabla\varphi| = \frac{\partial\varphi}{\partial t}$ 时 $\frac{\mathrm{D}\varphi}{\mathrm{D}t} = 0$（交互实验室「对流相消零变化」预设），甚至 $|\mathbf{v}\cdot\nabla\varphi| > \frac{\partial\varphi}{\partial t}$ 时可出现 $\frac{\mathrm{D}\varphi}{\mathrm{D}t} < 0$。`,
+          source: "依据新版《课堂》Word 讲义 §2-1-2（第 18–19 页）及配套 Manim 动画（MaterialDerivativeScene）整理；二维交互实验室与自测为补充。",
+        },
       ],
     },
   ],

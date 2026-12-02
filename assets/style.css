@@ -79,6 +79,7 @@ h1 { font-size: clamp(2.6rem, 5.4vw, 4.6rem); font-weight: 800; line-height: 1.1
 .txt-red { color: #d93025; }
 .txt-blue { color: #1d4ed8; }
 .txt-orange { color: #c25512; }
+.txt-box { display: inline-block; padding: 0 6px; margin: 0 2px; border: 1.5px solid #c25512; border-radius: 4px; background: #fff7ed; color: #9a3412; font-weight: 700; line-height: 1.45; }
 .note-list { margin: 8px 0 10px; padding-left: 1.4em; line-height: 1.8; }
 .note-list li + li { margin-top: 5px; }
 .formula-badge { flex: none; padding: 2px 9px; border-radius: 999px; border: 1px solid #e6a8a3; background: #fdecea; color: #b42318; font-size: .78rem; font-weight: 700; }
@@ -145,6 +146,14 @@ h1 { font-size: clamp(2.6rem, 5.4vw, 4.6rem); font-weight: 800; line-height: 1.1
 .lab-proof-bar, .lab-eq-strip { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: white; font: 600 .83rem/1.6 ui-monospace, monospace; color: var(--deep); overflow-wrap: anywhere; }
 .lab-eq-strip { display: grid; gap: 3px; }
 .lab-eq-highlight { color: #b42318; font-weight: 700; }
+.md-bars { display: grid; gap: 8px; margin: 6px 0 10px; }
+.md-bar-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) 68px; align-items: center; gap: 8px; font-size: .82rem; }
+.md-bar-label { font-weight: 700; color: var(--deep); white-space: nowrap; }
+.md-bar-track { position: relative; height: 14px; border-radius: 999px; background: #edf2eb; border: 1px solid #d5e0d2; overflow: hidden; }
+.md-bar-zero { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #9db09a; z-index: 1; }
+.md-bar-fill { position: absolute; top: 1px; bottom: 1px; border-radius: 999px; transition: left .08s, width .08s, background-color .12s; }
+.md-bar-val { text-align: right; font: 700 .8rem ui-monospace, monospace; color: var(--deep); }
+.md-chart-canvas { width: 100%; height: 150px; display: block; border-radius: 6px; background: #fbfcf9; border: 1px solid #e2ebe0; }
 .widget-static-ref { margin-top: 12px; border-top: 1px dashed #c8d4c5; padding-top: 10px; }
 .widget-static-ref summary { width: fit-content; cursor: pointer; font-size: .87rem; font-weight: 650; color: var(--green); }
 .widget-static-body { margin-top: 10px; display: grid; gap: 10px; }

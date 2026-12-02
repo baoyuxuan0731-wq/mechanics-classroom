@@ -975,8 +975,713 @@
     update();
   }
 
+  // =========================================================================
+  // Widget 3: 2D Material Derivative Laboratory (Eulerian vs Lagrangian)
+  // =========================================================================
+  function mountMaterialDerivativeLab(container) {
+    const DOMAIN = { xMin: -0.1, xMax: 2.05, yMin: -0.1, yMax: 1.65 };
+    const T_MIN = 0;
+    const T_MAX = 1.2;
+
+    const PRESETS = {
+      crack: {
+        label: "裂纹尖端损伤",
+        t: 0.5,
+        alpha: 1.0,
+        vMag: 0.42,
+        vAngle: -32,
+        p0: [0.95, 0.92],
+        tHit: 0.5,
+        note: "裂纹尖端附近既发生随时间累积的局部损伤 (∂φ/∂t ≠ 0)，也因微元向右下方迁移穿过损伤梯度区而产生对流变化 (v·∇φ ≠ 0)。",
+      },
+      video: {
+        label: "视频算例对账",
+        t: 0.5,
+        alpha: 1.0,
+        vMag: 0.361,
+        vAngle: -56,
+        p0: [1.1, 0.85],
+        tHit: 0.5,
+        note: "精确复现配套动画算例：x₁=(1+0.2t)X₁, x₂=(1−0.3t)X₂，φ=0.20+0.15t+0.25x₁−0.20x₂；在 P₀(1.10, 0.85), t*=0.50 处，X_A=(1,1) 恰经过 P₀，0.150 + 0.110 = 0.260。",
+      },
+      steady: {
+        label: "稳态非均匀场",
+        t: 0.5,
+        alpha: 0.0,
+        vMag: 0.5,
+        vAngle: -32,
+        p0: [0.95, 0.92],
+        tHit: 0.5,
+        note: "稳态场中各固定空间点读数恒定 (∂φ/∂t = 0，时间历程蓝线水平)，但质点沿非均匀场运动仍使物质导数 Dφ/Dt = v·∇φ ≠ 0。",
+      },
+      cancel: {
+        label: "对流相消零变化",
+        t: 0.5,
+        alpha: 1.0,
+        vMag: 0.24,
+        vAngle: 161,
+        p0: [0.95, 0.92],
+        tHit: 0.5,
+        note: "固定点局部损伤正在上升 (∂φ/∂t = +0.220)，但质点恰向低损伤梯度方向迁移 (v·∇φ ≈ −0.220)，两者相消使随质点变化率 Dφ/Dt ≈ 0。",
+      },
+    };
+
+    const state = {
+      preset: "crack",
+      t: PRESETS.crack.t,
+      alpha: PRESETS.crack.alpha,
+      vMag: PRESETS.crack.vMag,
+      vAngle: PRESETS.crack.vAngle,
+      p0: [...PRESETS.crack.p0],
+      playing: false,
+    };
+
+    let rafId = 0;
+    let lastTs = 0;
+
+    // Color map tuned for scalar field heatmap: warm paper -> amber -> deep crimson
+    function fieldColorRGB(val, minV, maxV) {
+      const f = clamp((val - minV) / (maxV - minV), 0, 1);
+      const stops = [
+        [248, 250, 244],
+        [222, 238, 224],
+        [253, 224, 152],
+        [239, 138, 72],
+        [185, 28, 28],
+      ];
+      const scaled = f * (stops.length - 1);
+      const idx = Math.min(stops.length - 2, Math.floor(scaled));
+      const frac = scaled - idx;
+      const c0 = stops[idx];
+      const c1 = stops[idx + 1];
+      return [
+        Math.round(c0[0] + (c1[0] - c0[0]) * frac),
+        Math.round(c0[1] + (c1[1] - c0[1]) * frac),
+        Math.round(c0[2] + (c1[2] - c0[2]) * frac),
+      ];
+    }
+
+    function evalField(x1, x2, t) {
+      if (state.preset === "video") {
+        const phi = 0.2 + 0.15 * state.alpha * t + 0.25 * x1 - 0.2 * x2;
+        return { phi, dphiDt: 0.15 * state.alpha, grad: [0.25, -0.2] };
+      }
+      const dx = x1 - 1.15;
+      const dy = x2 - 0.85;
+      const g = 0.78 * Math.exp(-3.2 * (dx * dx + dy * dy));
+      const phi = 0.1 + 0.22 * state.alpha * t + g;
+      const dphiDt = 0.22 * state.alpha;
+      const grad = [-6.4 * g * dx, -6.4 * g * dy];
+      return { phi, dphiDt, grad };
+    }
+
+    function evalVelocityAt(x1, x2, t) {
+      if (state.preset === "video") {
+        return [(0.2 * x1) / (1 + 0.2 * t), (-0.3 * x2) / (1 - 0.3 * t)];
+      }
+      const rad = state.vAngle * DEG;
+      return [state.vMag * Math.cos(rad), state.vMag * Math.sin(rad)];
+    }
+
+    function getReferenceLabel() {
+      const tHit = PRESETS[state.preset].tHit;
+      const [px, py] = state.p0;
+      if (state.preset === "video") {
+        return [px / (1 + 0.2 * tHit), py / (1 - 0.3 * tHit)];
+      }
+      const [vx, vy] = evalVelocityAt(px, py, tHit);
+      return [px - vx * tHit, py - vy * tHit];
+    }
+
+    function evalParticlePos(tau, Xref) {
+      if (state.preset === "video") {
+        return [(1 + 0.2 * tau) * Xref[0], (1 - 0.3 * tau) * Xref[1]];
+      }
+      const [vx, vy] = evalVelocityAt(state.p0[0], state.p0[1], tau);
+      return [Xref[0] + vx * tau, Xref[1] + vy * tau];
+    }
+
+    // Build root DOM
+    const root = document.createElement("div");
+    root.className = "lab-root";
+
+    const toolbar = document.createElement("div");
+    toolbar.className = "lab-toolbar";
+    const presetBtns = {};
+    for (const [key, cfg] of Object.entries(PRESETS)) {
+      const btn = makeButton(cfg.label, () => applyPreset(key));
+      presetBtns[key] = btn;
+      toolbar.append(btn);
+    }
+    const playBtn = makeButton("播放动画", () => {
+      state.playing = !state.playing;
+      playBtn.textContent = state.playing ? "暂停动画" : "播放动画";
+      playBtn.classList.toggle("is-active", state.playing);
+      if (state.playing) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(tick);
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    });
+    const resetBtn = makeButton("重置", () => applyPreset(state.preset));
+    resetBtn.classList.add("lab-btn-ghost");
+    toolbar.append(playBtn, resetBtn);
+
+    const grid = document.createElement("div");
+    grid.className = "lab-grid";
+
+    // Left panel: 2D scalar field + vectors + particles
+    const fieldWrap = document.createElement("div");
+    fieldWrap.className = "lab-canvas-wrap";
+    const fieldCap = document.createElement("div");
+    fieldCap.className = "lab-canvas-cap";
+    fieldCap.textContent = "二维标量场 φ(x,t)：固定点 P₀（蓝十字）与运动质点 A(t)（橙点）";
+    const fieldCanvas = document.createElement("canvas");
+    fieldCanvas.className = "lab-canvas";
+    fieldCanvas.style.cursor = "crosshair";
+    const fieldHint = document.createElement("p");
+    fieldHint.className = "lab-hint";
+    fieldHint.textContent = "点击或拖动场内任意位置可移动空间观察点 P₀；紫箭为空间梯度 ∇φ，绿箭为速度 v。";
+    fieldWrap.append(fieldCap, fieldCanvas, fieldHint);
+
+    // Right panel: sliders + decomposition bars + mini time-series chart
+    const ctrlCol = document.createElement("div");
+    ctrlCol.className = "lab-ctrl-col";
+
+    const sliderBox = document.createElement("div");
+    sliderBox.className = "lab-sliders";
+    const sliderTitle = document.createElement("div");
+    sliderTitle.className = "lab-group-title";
+    sliderTitle.textContent = "时间、场变化与质点速度调节";
+
+    const sTime = makeSlider("时间 t", T_MIN, T_MAX, 0.02, state.t, " s", (v) => {
+      state.t = v;
+      update();
+    });
+    const sAlpha = makeSlider("局部增长 α", 0, 1.5, 0.05, state.alpha, "", (v) => {
+      state.alpha = v;
+      update();
+    });
+    const sVmag = makeSlider("速度大小 |v|", 0, 0.9, 0.02, state.vMag, "", (v) => {
+      state.vMag = v;
+      update();
+    });
+    const sVang = makeSlider("速度角 θ_v", -180, 180, 1, state.vAngle, "°", (v) => {
+      state.vAngle = v;
+      update();
+    });
+    sliderBox.append(sliderTitle, sTime.el, sAlpha.el, sVmag.el, sVang.el);
+
+    const barCard = document.createElement("div");
+    barCard.className = "lab-matrix-card";
+    const barTitle = document.createElement("div");
+    barTitle.className = "lab-matrix-title";
+    barTitle.textContent = "物质导数三项对比（局部变化 + 对流变化 = 总变化）";
+    const barsWrap = document.createElement("div");
+    barsWrap.className = "md-bars";
+
+    function createBarRow(labelText, color) {
+      const row = document.createElement("div");
+      row.className = "md-bar-row";
+      const lbl = document.createElement("span");
+      lbl.className = "md-bar-label";
+      lbl.textContent = labelText;
+      const track = document.createElement("div");
+      track.className = "md-bar-track";
+      const zero = document.createElement("span");
+      zero.className = "md-bar-zero";
+      const fill = document.createElement("span");
+      fill.className = "md-bar-fill";
+      fill.style.backgroundColor = color;
+      track.append(zero, fill);
+      const val = document.createElement("span");
+      val.className = "md-bar-val";
+      row.append(lbl, track, val);
+      barsWrap.append(row);
+      return { fill, val };
+    }
+
+    const barLocal = createBarRow("局部项 ∂φ/∂t", "#2563eb");
+    const barConv = createBarRow("对流项 v·∇φ", "#d97706");
+    const barMat = createBarRow("物质导数 Dφ/Dt", "#b42318");
+    barCard.append(barTitle, barsWrap);
+
+    const chartCard = document.createElement("div");
+    chartCard.className = "lab-matrix-card";
+    const chartTitle = document.createElement("div");
+    chartTitle.className = "lab-matrix-title";
+    chartTitle.textContent = "时间历程：蓝实线 φ(P₀,τ) vs 橙虚线 φ(x_A(τ),τ)";
+    const chartCanvas = document.createElement("canvas");
+    chartCanvas.className = "md-chart-canvas";
+    chartCard.append(chartTitle, chartCanvas);
+
+    ctrlCol.append(sliderBox, barCard, chartCard);
+    grid.append(fieldWrap, ctrlCol);
+
+    const eqStrip = document.createElement("div");
+    eqStrip.className = "lab-eq-strip";
+    const proofBar = document.createElement("div");
+    proofBar.className = "lab-proof-bar";
+
+    root.append(toolbar, grid, eqStrip, proofBar);
+    container.replaceChildren(root);
+
+    // Offscreen low-res buffer for smooth heatmap rendering
+    const hmBuf = document.createElement("canvas");
+    hmBuf.width = 96;
+    hmBuf.height = 76;
+    const hmCtx = hmBuf.getContext("2d");
+
+    function drawArrow2D(ctx, x0, y0, x1, y1, color, width) {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const len = Math.hypot(dx, dy);
+      if (len < 3) return;
+      const headLen = Math.min(10, Math.max(5, len * 0.25));
+      const ang = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width || 2.3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1 - (dx / len) * headLen * 0.65, y1 - (dy / len) * headLen * 0.65);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 - headLen * Math.cos(ang - 0.38), y1 - headLen * Math.sin(ang - 0.38));
+      ctx.lineTo(x1 - headLen * Math.cos(ang + 0.38), y1 - headLen * Math.sin(ang + 0.38));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function getPlotBox(w, h) {
+      const padL = 38;
+      const padR = 14;
+      const padT = 14;
+      const padB = 28;
+      const availW = Math.max(80, w - padL - padR);
+      const availH = Math.max(80, h - padT - padB);
+      const domW = DOMAIN.xMax - DOMAIN.xMin;
+      const domH = DOMAIN.yMax - DOMAIN.yMin;
+      const scale = Math.min(availW / domW, availH / domH);
+      const plotW = domW * scale;
+      const plotH = domH * scale;
+      const x0 = padL + (availW - plotW) * 0.5;
+      const y0 = padT + (availH - plotH) * 0.5;
+      return {
+        x0,
+        y0,
+        plotW,
+        plotH,
+        scale,
+        toPx: (x, y) => [
+          x0 + ((x - DOMAIN.xMin) / domW) * plotW,
+          y0 + plotH - ((y - DOMAIN.yMin) / domH) * plotH,
+        ],
+        toWorld: (px, py) => [
+          DOMAIN.xMin + ((px - x0) / plotW) * domW,
+          DOMAIN.yMin + ((y0 + plotH - py) / plotH) * domH,
+        ],
+      };
+    }
+
+    let latestBox = null;
+
+    function drawFieldCanvas() {
+      const { ctx, w, h } = setupHiDPICanvas(fieldCanvas, 310);
+      const box = getPlotBox(w, h);
+      latestBox = box;
+
+      // Render smooth scalar heatmap into hmBuf
+      const minV = 0.05;
+      const maxV = state.preset === "video" ? 0.95 : 1.15;
+      const img = hmCtx.createImageData(hmBuf.width, hmBuf.height);
+      const d = img.data;
+      for (let py = 0; py < hmBuf.height; py++) {
+        const yWorld = DOMAIN.yMax - (py / (hmBuf.height - 1)) * (DOMAIN.yMax - DOMAIN.yMin);
+        for (let px = 0; px < hmBuf.width; px++) {
+          const xWorld = DOMAIN.xMin + (px / (hmBuf.width - 1)) * (DOMAIN.xMax - DOMAIN.xMin);
+          const { phi } = evalField(xWorld, yWorld, state.t);
+          const [r, g, b] = fieldColorRGB(phi, minV, maxV);
+          const off = (py * hmBuf.width + px) * 4;
+          d[off] = r;
+          d[off + 1] = g;
+          d[off + 2] = b;
+          d[off + 3] = 235;
+        }
+      }
+      hmCtx.putImageData(img, 0, 0);
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(hmBuf, box.x0, box.y0, box.plotW, box.plotH);
+      ctx.strokeStyle = "#b7c7b5";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(box.x0, box.y0, box.plotW, box.plotH);
+      ctx.restore();
+
+      // Axis ticks
+      ctx.save();
+      ctx.fillStyle = "#5a6c5e";
+      ctx.font = "600 10.5px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (const tx of [0, 0.5, 1.0, 1.5, 2.0]) {
+        const [px] = box.toPx(tx, DOMAIN.yMin);
+        ctx.fillText(tx.toFixed(1), px, box.y0 + box.plotH + 5);
+      }
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (const ty of [0, 0.5, 1.0, 1.5]) {
+        const [, py] = box.toPx(DOMAIN.xMin, ty);
+        ctx.fillText(ty.toFixed(1), box.x0 - 5, py);
+      }
+      ctx.restore();
+
+      // Specimen / crack geometry overlay
+      if (state.preset === "video") {
+        // Dashed reference rectangle [0,1.4]x[0,1.4]
+        const [rx0, ry1] = box.toPx(0, 1.4);
+        const [rx1, ry0] = box.toPx(1.4, 0);
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = "rgba(55, 65, 81, 0.55)";
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(rx0, ry1, rx1 - rx0, ry0 - ry1);
+        // Solid deformed rectangle
+        const curW = 1.4 * (1 + 0.2 * state.t);
+        const curH = 1.4 * (1 - 0.3 * state.t);
+        const [cx0, cy1] = box.toPx(0, curH);
+        const [cx1, cy0] = box.toPx(curW, 0);
+        ctx.setLineDash([]);
+        ctx.strokeStyle = "#16503a";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx0, cy1, cx1 - cx0, cy0 - cy1);
+        ctx.restore();
+      } else {
+        // Crack tip marker & stylized microcrack notch around (1.15, 0.85)
+        const [tx, ty] = box.toPx(1.15, 0.85);
+        const [nx0, ny0] = box.toPx(1.15, 0.85);
+        const [nx1, ny1] = box.toPx(1.42, 0.93);
+        const [nx2, ny2] = box.toPx(1.75, 0.85);
+        ctx.save();
+        ctx.strokeStyle = "rgba(127, 29, 29, 0.72)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(nx0, ny0);
+        ctx.lineTo(nx1, ny1);
+        ctx.lineTo(nx2, ny2);
+        ctx.stroke();
+        ctx.fillStyle = "#991b1b";
+        ctx.beginPath();
+        ctx.arc(tx, ty, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const Xref = getReferenceLabel();
+      // Particle trajectory X_A(tau) across [0, T_MAX]
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = "#c2410c";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i <= 24; i++) {
+        const tau = T_MIN + (i / 24) * (T_MAX - T_MIN);
+        const [ax, ay] = evalParticlePos(tau, Xref);
+        const [px, py] = box.toPx(ax, ay);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Vectors at P0
+      const [p0x, p0y] = state.p0;
+      const [p0Px, p0Py] = box.toPx(p0x, p0y);
+      const { grad } = evalField(p0x, p0y, state.t);
+      const vel = evalVelocityAt(p0x, p0y, state.t);
+
+      const vecScale = box.scale * 0.48;
+      const gEnd = [p0Px + grad[0] * vecScale, p0Py - grad[1] * vecScale];
+      const vEnd = [p0Px + vel[0] * vecScale * 1.45, p0Py - vel[1] * vecScale * 1.45];
+      drawArrow2D(ctx, p0Px, p0Py, gEnd[0], gEnd[1], "#9333ea", 2.4);
+      drawArrow2D(ctx, p0Px, p0Py, vEnd[0], vEnd[1], "#15803d", 2.5);
+      if (Math.hypot(gEnd[0] - p0Px, gEnd[1] - p0Py) > 12) {
+        drawLabelPill(ctx, gEnd[0], gEnd[1] - 12, "∇φ", "#7e22ce", "rgba(250,245,255,0.94)");
+      }
+      if (Math.hypot(vEnd[0] - p0Px, vEnd[1] - p0Py) > 12) {
+        drawLabelPill(ctx, vEnd[0], vEnd[1] + 13, "v", "#15803d", "rgba(240,253,244,0.94)");
+      }
+
+      // Fixed Eulerian point P0 (blue crosshair)
+      ctx.save();
+      ctx.strokeStyle = "#1d4ed8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(p0Px, p0Py, 8, 0, Math.PI * 2);
+      ctx.moveTo(p0Px - 12, p0Py);
+      ctx.lineTo(p0Px + 12, p0Py);
+      ctx.moveTo(p0Px, p0Py - 12);
+      ctx.lineTo(p0Px, p0Py + 12);
+      ctx.stroke();
+      ctx.restore();
+      drawLabelPill(ctx, p0Px - 28, p0Py - 18, "P₀", "#1d4ed8", "rgba(239,246,255,0.94)");
+
+      // Moving Lagrangian particle A(t) (orange solid circle)
+      const [ax, ay] = evalParticlePos(state.t, Xref);
+      const [aPx, aPy] = box.toPx(ax, ay);
+      ctx.save();
+      ctx.fillStyle = "#ea580c";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(aPx, aPy, 6.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      drawLabelPill(ctx, aPx + 26, aPy - 16, "A(t)", "#c2410c", "rgba(255,247,237,0.95)");
+    }
+
+    function drawTimeChart(Xref) {
+      const { ctx, w, h } = setupHiDPICanvas(chartCanvas, 150);
+      const padL = 36;
+      const padR = 12;
+      const padT = 14;
+      const padB = 22;
+      const plotW = Math.max(60, w - padL - padR);
+      const plotH = Math.max(40, h - padT - padB);
+
+      const n = 48;
+      const eulPts = [];
+      const lagPts = [];
+      let minPhi = Infinity;
+      let maxPhi = -Infinity;
+      for (let i = 0; i <= n; i++) {
+        const tau = T_MIN + (i / n) * (T_MAX - T_MIN);
+        const eVal = evalField(state.p0[0], state.p0[1], tau).phi;
+        const [ax, ay] = evalParticlePos(tau, Xref);
+        const lVal = evalField(ax, ay, tau).phi;
+        eulPts.push([tau, eVal]);
+        lagPts.push([tau, lVal]);
+        minPhi = Math.min(minPhi, eVal, lVal);
+        maxPhi = Math.max(maxPhi, eVal, lVal);
+      }
+      const span = Math.max(0.18, maxPhi - minPhi);
+      minPhi -= span * 0.14;
+      maxPhi += span * 0.14;
+
+      const mapX = (tau) => padL + ((tau - T_MIN) / (T_MAX - T_MIN)) * plotW;
+      const mapY = (phi) => padT + plotH - ((phi - minPhi) / (maxPhi - minPhi)) * plotH;
+
+      // Grid & axes
+      ctx.save();
+      ctx.strokeStyle = "#e3ece0";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, padT, plotW, plotH);
+      ctx.fillStyle = "#5a6c5e";
+      ctx.font = "600 10px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(maxPhi.toFixed(2), padL - 4, padT + 4);
+      ctx.fillText(minPhi.toFixed(2), padL - 4, padT + plotH - 2);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (const tt of [0, 0.5, 1.0]) {
+        ctx.fillText(`${tt.toFixed(1)}s`, mapX(tt), padT + plotH + 4);
+      }
+      ctx.restore();
+
+      // Current time vertical cursor
+      const curX = mapX(state.t);
+      ctx.save();
+      ctx.strokeStyle = "#16a34a";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(curX, padT);
+      ctx.lineTo(curX, padT + plotH);
+      ctx.stroke();
+      ctx.restore();
+
+      // Eulerian curve (blue solid)
+      ctx.save();
+      ctx.strokeStyle = "#1d4ed8";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      eulPts.forEach(([tau, phi], i) => {
+        const px = mapX(tau);
+        const py = mapY(phi);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Lagrangian curve (orange dashed)
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = "#ea580c";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      lagPts.forEach(([tau, phi], i) => {
+        const px = mapX(tau);
+        const py = mapY(phi);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Coincidence point tHit marker
+      const tHit = PRESETS[state.preset].tHit;
+      const phiHit = evalField(state.p0[0], state.p0[1], tHit).phi;
+      ctx.save();
+      ctx.fillStyle = "#111827";
+      ctx.beginPath();
+      ctx.arc(mapX(tHit), mapY(phiHit), 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function setBar(bar, value, maxAbs) {
+      const frac = clamp(Math.abs(value) / maxAbs, 0, 0.5) * 100;
+      if (value >= 0) {
+        bar.fill.style.left = "50%";
+        bar.fill.style.width = `${frac.toFixed(1)}%`;
+      } else {
+        bar.fill.style.left = `${(50 - frac).toFixed(1)}%`;
+        bar.fill.style.width = `${frac.toFixed(1)}%`;
+      }
+      bar.val.textContent = fmtSigned(value);
+    }
+
+    function update() {
+      for (const [k, btn] of Object.entries(presetBtns)) {
+        btn.classList.toggle("is-active", state.preset === k);
+      }
+      const isVideo = state.preset === "video";
+      sVmag.input.disabled = isVideo;
+      sVang.input.disabled = isVideo;
+
+      const [px, py] = state.p0;
+      const Xref = getReferenceLabel();
+      const [ax, ay] = evalParticlePos(state.t, Xref);
+      const { dphiDt, grad } = evalField(px, py, state.t);
+      const vel = evalVelocityAt(px, py, state.t);
+
+      if (isVideo) {
+        const vNorm = Math.hypot(vel[0], vel[1]);
+        const vDeg = Math.round(Math.atan2(vel[1], vel[0]) / DEG);
+        sVmag.setValue(vNorm.toFixed(3));
+        sVang.setValue(vDeg);
+      }
+
+      const conv = vel[0] * grad[0] + vel[1] * grad[1];
+      const matDeriv = dphiDt + conv;
+
+      // Central difference along tracked particle at t = tHit (when particle passes P0)
+      const tHit = PRESETS[state.preset].tHit;
+      const eps = 1e-4;
+      const pPlus = evalParticlePos(tHit + eps, Xref);
+      const pMinus = evalParticlePos(tHit - eps, Xref);
+      const numTot =
+        (evalField(pPlus[0], pPlus[1], tHit + eps).phi -
+          evalField(pMinus[0], pMinus[1], tHit - eps).phi) /
+        (2 * eps);
+
+      const scaleMax = Math.max(0.35, Math.abs(dphiDt), Math.abs(conv), Math.abs(matDeriv)) * 1.15;
+      setBar(barLocal, dphiDt, scaleMax);
+      setBar(barConv, conv, scaleMax);
+      setBar(barMat, matDeriv, scaleMax);
+
+      eqStrip.replaceChildren();
+      const l1 = document.createElement("div");
+      l1.textContent = `空间点 P₀ = (${px.toFixed(2)}, ${py.toFixed(2)})  |  质点参考标签 X_A = (${Xref[0].toFixed(2)}, ${Xref[1].toFixed(2)})  |  当前位置 A(${state.t.toFixed(2)}) = (${ax.toFixed(2)}, ${ay.toFixed(2)})`;
+      const l2 = document.createElement("div");
+      l2.textContent = `速度 v = (${fmtPlain(vel[0])}, ${fmtPlain(vel[1])})  ·  空间梯度 ∇φ = (${fmtPlain(grad[0])}, ${fmtPlain(grad[1])})  ⇒  对流项 v·∇φ = ${fmtSigned(conv)}`;
+      const l3 = document.createElement("div");
+      l3.className = "lab-eq-highlight";
+      l3.textContent = `链式法则对账：Dφ/Dt = ∂φ/∂t + v·∇φ = ${fmtPlain(dphiDt)} ${fmtSigned(conv)} = ${fmtPlain(matDeriv)}   |   t=${tHit.toFixed(2)}s 数值全导数 dφ_A/dt ≈ ${fmtPlain(numTot)}`;
+      eqStrip.append(l1, l2, l3);
+
+      proofBar.textContent = PRESETS[state.preset].note;
+      drawFieldCanvas();
+      drawTimeChart(Xref);
+    }
+
+    function applyPreset(key) {
+      const cfg = PRESETS[key];
+      state.preset = key;
+      state.t = cfg.t;
+      state.alpha = cfg.alpha;
+      state.vMag = cfg.vMag;
+      state.vAngle = cfg.vAngle;
+      state.p0 = [...cfg.p0];
+      sTime.setValue(state.t);
+      sAlpha.setValue(state.alpha);
+      sVmag.setValue(state.vMag);
+      sVang.setValue(state.vAngle);
+      update();
+    }
+
+    function tick(ts) {
+      if (!state.playing || !fieldCanvas.isConnected) {
+        state.playing = false;
+        playBtn.textContent = "播放动画";
+        playBtn.classList.remove("is-active");
+        rafId = 0;
+        return;
+      }
+      if (lastTs) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        let nextT = state.t + dt * 0.42;
+        if (nextT > T_MAX) nextT = T_MIN;
+        state.t = Number(nextT.toFixed(2));
+        sTime.setValue(state.t);
+        update();
+      }
+      lastTs = ts;
+      rafId = requestAnimationFrame(tick);
+    }
+
+    let draggingProbe = false;
+    function moveProbeFromPointer(e) {
+      if (!latestBox) return;
+      const rect = fieldCanvas.getBoundingClientRect();
+      const [wx, wy] = latestBox.toWorld(e.clientX - rect.left, e.clientY - rect.top);
+      state.p0 = [clamp(wx, 0.1, 1.9), clamp(wy, 0.1, 1.5)];
+      update();
+    }
+
+    fieldCanvas.addEventListener("pointerdown", (e) => {
+      draggingProbe = true;
+      fieldCanvas.setPointerCapture(e.pointerId);
+      moveProbeFromPointer(e);
+    });
+    fieldCanvas.addEventListener("pointermove", (e) => {
+      if (draggingProbe) moveProbeFromPointer(e);
+    });
+    const endDrag = () => {
+      draggingProbe = false;
+    };
+    fieldCanvas.addEventListener("pointerup", endDrag);
+    fieldCanvas.addEventListener("pointercancel", endDrag);
+
+    const ro = new ResizeObserver(() => {
+      drawFieldCanvas();
+      drawTimeChart(getReferenceLabel());
+    });
+    ro.observe(grid);
+    update();
+  }
+
   window.classroomWidgets = {
     "shifter-3d": mountShifterLab,
     "vector-decomp-3d": mountVectorDecompLab,
+    "material-derivative-lab": mountMaterialDerivativeLab,
   };
 })();
